@@ -2,6 +2,8 @@
 
 **[English version](CONNECT.md)** · [Volver a la página de Traktov](README.md)
 
+[![Video: cómo conectar Traktov con tu juego, paso a paso](imagenes/video-conectar.jpg)](https://youtu.be/1msy4yfvS7c)
+
 No hay ninguna cuenta que vincular ni contraseña que escribir. Traktov conoce tu avance y tu posición porque lee dos carpetas que el juego deja en tu disco:
 
 | Carpeta | Para qué sirve |

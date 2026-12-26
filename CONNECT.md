@@ -2,6 +2,8 @@
 
 **[Versión en español](CONECTAR.md)** · [Back to the Traktov page](README.md#english)
 
+[![Video: how to connect Traktov to your game, step by step](imagenes/video-connect.jpg)](https://youtu.be/8OD4MBUUPZY)
+
 There is no account to link and no password to type. Traktov knows your progress and your position because it reads two folders the game leaves on your disk:
 
 | Folder | What it is for |
