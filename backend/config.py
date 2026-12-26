@@ -99,4 +99,6 @@ def phone_key():
 
 
 def shots_dir(cfg):
-    return cfg.get("shotsDir") or default_shots_dir()
+    """Carpeta de capturas en uso: la elegida o, si no hay o ya no existe, la de Documentos."""
+    chosen = cfg.get("shotsDir")
+    return chosen if chosen and os.path.isdir(chosen) else default_shots_dir()

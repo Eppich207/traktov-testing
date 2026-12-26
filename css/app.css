@@ -1224,3 +1224,9 @@ body.estirando-o, body.estirando-e { cursor: ew-resize !important; } body.estira
 .sug { max-width: 640px; margin: 0 auto; }
 .sug textarea { display: block; width: 100%; margin: 12px 0 8px; padding: 8px 10px; resize: vertical; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
 .sug .btn.off { opacity: 0.45; pointer-events: none; }
+/* Sincronizar: estado de cada carpeta y aviso cuando se corrige sola */
+#s-app-status { font-size: 13px; line-height: 1.6; }
+#s-app-status .st-ok { color: var(--green); }
+#s-app-status .st-mal { color: #ffc61a; }
+.nota-carpeta { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #ffc61a; border-radius: 4px; background: rgba(255, 198, 26, 0.09); font-size: 13px; white-space: pre-line; }
+.nota-carpeta.hidden { display: none; }

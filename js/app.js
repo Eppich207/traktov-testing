@@ -2395,7 +2395,7 @@ window.TT = window.TT || {};
     $('#view-map').classList.toggle('tracking', on);
     if (on && TT.sync.state.lastShot) drawPlayer();
     else if (!on) TT.mapview.fit();
-    if (on && !TT.sync.state.lastShot) toast(TX('Haz una captura en la partida (Impr Pant) para ubicarte.'));
+    if (on && !TT.sync.state.lastShot) toast(TX('Haz una captura con la tecla del juego (Impr Pant si no la cambiaste) para ubicarte.'));
   }
 
   function bindMap() {
@@ -3050,7 +3050,8 @@ window.TT = window.TT || {};
     $('#s-auto-map').checked = TT.settings.autoMapFromLogs;
     const needPerm = /permiso/i.test(s.logsStatus + s.shotsStatus);
     $('#s-reconnect-card').classList.toggle('hidden', !needPerm);
-    $('#sync-dot').classList.toggle('on', /^Conectado/.test(s.logsStatus) || /^Conectado/.test(s.shotsStatus));
+    // Con el programa, el punto lo maneja renderAppStatus.
+    if (!document.body.classList.contains('backend-mode')) $('#sync-dot').classList.toggle('on', /^Conectado/.test(s.logsStatus) || /^Conectado/.test(s.shotsStatus));
     $('#s-events').innerHTML = s.lastEvents.length
       ? s.lastEvents.map((ev) => `<li><span class="t">${ev.time.toLocaleTimeString(TX.local)}</span>${esc(ev.text)}</li>`).join('')
       : TX('<li class="muted">Sin actividad todavía.</li>');
@@ -3357,7 +3358,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 142;
+  const WEB_VERSION = 143;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 
@@ -3373,8 +3374,12 @@ window.TT = window.TT || {};
   function renderAppStatus(st) {
     if (!st || !$('#s-app-status')) return;
     $('#s-app-card').classList.remove('hidden');
-    $('#s-app-status').innerHTML = TX`Logs: ${esc(TX(st.logs || ''))}<br>Capturas: ${esc(TX(st.shots))}<br>Ítems: ${esc(TX(st.items))}<br>Escáner: ${esc(st.loot ? TX(st.loot.status) : '')}`;
-    $('#sync-dot').classList.toggle('on', /^Leyendo|^Vigilando/.test(st.logs || '') || /^Vigilando/.test(st.shots || ''));
+    const okLogs = /^Leyendo/.test(st.logs || ''), okShots = /^Vigilando/.test(st.shots || '') && !/, pero ahí no hay/.test(st.shots);
+    const marca = (ok) => `<b class="${ok ? 'st-ok' : 'st-mal'}">${ok ? '✔' : '⚠'}</b> `;
+    const html = marca(okLogs) + TX`Logs: ${esc(TX(st.logs || ''))}` + '<br>' + marca(okShots) + TX`Capturas: ${esc(TX(st.shots || ''))}`
+      + '<br>' + TX`Ítems: ${esc(TX(st.items))}` + '<br>' + TX`Escáner: ${esc(st.loot ? TX(st.loot.status) : '')}`;
+    if (renderAppStatus.last !== html) $('#s-app-status').innerHTML = renderAppStatus.last = html;
+    $('#sync-dot').classList.toggle('on', okLogs || okShots);
   }
 
   async function bindAppSettings() {
@@ -3390,10 +3395,27 @@ window.TT = window.TT || {};
       renderAppStatus(await TT.remote.getJSON('/api/status'));
     } catch (e) { return; }
     const save = async () => {
-      await TT.remote.postJSON('/api/config', { shotsDir: $('#s-shots-dir').value.trim(), logsDir: $('#s-logs-dir').value.trim(), cellPx: Number($('#s-cell').value) || 0 });
-      toast(TX('Guardado.'));
-      setTimeout(async () => renderAppStatus(await TT.remote.getJSON('/api/status')), 2500);
+      const cfg = await TT.remote.postJSON('/api/config', { shotsDir: $('#s-shots-dir').value.trim(), logsDir: $('#s-logs-dir').value.trim(), cellPx: Number($('#s-cell').value) || 0 });
+      // El programa corrige la carpeta si se eligió una de al lado (la del juego, Documentos…).
+      const r = cfg.folders || {};
+      const notas = [];
+      if (r.logsDir === 'fixed') notas.push(TX`Esa no era la carpeta Logs, pero la encontré: ${cfg.logsDir}`);
+      if (r.logsDir === 'auto') notas.push(TX('En esa carpeta no hay registros de Tarkov. Uso la que encontré sola.'));
+      if (r.logsDir === 'bad') notas.push(TX('En esa carpeta no hay registros de Tarkov. Elige la que se llama Logs, dentro de la del juego.'));
+      if (r.shotsDir === 'fixed') notas.push(TX`Esa no era la carpeta de capturas, pero la encontré: ${cfg.shotsDir}`);
+      if (r.shotsDir === 'auto') notas.push(TX('En esa carpeta no hay capturas del juego. Uso la que encontré sola.'));
+      if (r.shotsDir === 'bad') notas.push(TX('En esa carpeta no hay capturas del juego. Elige Screenshots: está en Documentos, dentro de Escape From Tarkov.'));
+      $('#s-logs-dir').value = cfg.logsDir || '';
+      $('#s-shots-dir').value = cfg.shotsDir || '';
+      $('#s-app-nota').textContent = notas.join('\n');
+      $('#s-app-nota').classList.toggle('hidden', !notas.length);
+      toast(notas[0] || TX('Guardado.'));
     };
+    // Con la pestaña a la vista, el estado se mantiene al día (una carpeta nueva se nota sola).
+    setInterval(async () => {
+      if (document.hidden || !$('#view-sync').classList.contains('active')) return;
+      try { renderAppStatus(await TT.remote.getJSON('/api/status')); } catch (e) { /* el programa se cerró */ }
+    }, 1500);
     $('#s-app-save').addEventListener('click', save);
     $$('[data-browse]').forEach((b) => b.addEventListener('click', async () => {
       const input = $('#' + b.dataset.browse);

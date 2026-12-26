@@ -18,7 +18,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import config, update
+from . import config, folders, update
 from .events import bus
 from .items import db
 from .logs import watcher as log_watcher
@@ -249,10 +249,9 @@ def make_handler(root, port):
             if path == "/api/shot" and self._is_local():
                 return self._shot(qs.get("name", [""])[0])
             if path == "/api/config" and self._is_local():
-                from .logs import detect_logs_dir
                 cfg = config.load()
                 cfg["shotsDirDefault"] = config.default_shots_dir()
-                cfg["logsDirDefault"] = detect_logs_dir() or ""
+                cfg["logsDirDefault"] = folders.auto_logs(True) or ""
                 return self._json(cfg)
             if path == "/api/update" and self._is_local():   # ¿hay una versión nueva publicada?
                 return self._json(update.state(web_version))
@@ -427,6 +426,10 @@ def make_handler(root, port):
                 old_mode = cfg.get("mode", "regular")
                 if page_version(self) < web_version:
                     changes.pop("mode", None)  # una página vieja no cambia el modo
+                folder_result = {}   # la carpeta equivocada se corrige sola y la página lo cuenta
+                for k in ("logsDir", "shotsDir"):
+                    if k in changes:
+                        changes[k], folder_result[k] = folders.resolve(k, str(changes[k] or ""))
                 for k in ("shotsDir", "logsDir", "cellPx", "mode", "hudStyle", "lang"):
                     if k in changes:
                         cfg[k] = changes[k]
@@ -437,7 +440,7 @@ def make_handler(root, port):
                     bus.publish("hudstyle", cfg["hudStyle"])
                 if cfg.get("mode", "regular") != old_mode:  # precios e ítems del modo nuevo
                     threading.Thread(target=db.load, args=(cfg["mode"],), daemon=True, name="items").start()
-                return self._json(cfg)
+                return self._json(dict(cfg, folders=folder_result))
             return self._json({"error": "Ruta desconocida"}, 404)
 
     return Handler

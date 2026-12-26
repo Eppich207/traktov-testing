@@ -1,75 +1,23 @@
 """Lee los logs que Tarkov escribe en su carpeta de instalación (solo lectura, como TarkovMonitor):
   - push-notifications: misiones aceptadas (10), falladas (11) y completadas (12), con el ID de la misión;
   - application: el mapa en el que entras ("Location: bigmap").
-La carpeta se detecta sola con el registro de Windows (o se elige en Sincronizar)."""
+La carpeta se detecta sola con el registro de Windows y las bibliotecas de Steam (o se elige en Sincronizar); ver folders.py."""
 import bisect
 import json
 import os
 import re
 import threading
 import time
-import winreg
 
-from . import config
+from . import config, folders
 from .events import bus
 
 LINE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}\.\d{3})(?: [+-]\d{2}:\d{2})?\|[^|\n]*\|[^|\n]*\|(.*)$", re.M)
-SESSION_RE = re.compile(r"log_(\d{4})\.(\d{2})\.(\d{2})_(\d{1,2})-(\d{2})-(\d{2})")
 LOCATION_RE = re.compile(r"Location: ([^,\s']+)")
 # Cada sesión anota el modo elegido (y otra vez al cambiarlo en el menú). Los logs mezclan los
 # tres modos, así que cada misión se etiqueta con el modo activo en ese momento.
 MODE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})[^|\n]*\|[^|\n]*\|[^|\n]*\|[^|\n]*\|Session mode: (\w+)", re.M)
 MODES = {"pvpseason": "pvp-season", "regular": "regular", "pve": "pve"}
-
-
-def detect_install_dir():
-    """Carpeta de instalación de Tarkov según el registro (launcher de BSG o Steam)."""
-    keys = [
-        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
-        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
-        (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
-    ]
-    for hive, path in keys:
-        try:
-            with winreg.OpenKey(hive, path) as root:
-                for i in range(winreg.QueryInfoKey(root)[0]):
-                    try:
-                        with winreg.OpenKey(root, winreg.EnumKey(root, i)) as k:
-                            name = winreg.QueryValueEx(k, "DisplayName")[0]
-                            if "tarkov" in name.lower() and "arena" not in name.lower():
-                                loc = winreg.QueryValueEx(k, "InstallLocation")[0]
-                                if loc and os.path.isdir(loc):
-                                    return loc
-                    except OSError:
-                        continue
-        except OSError:
-            continue
-    for guess in (r"C:\Battlestate Games\EFT", r"C:\Battlestate Games\Escape from Tarkov"):
-        if os.path.isdir(guess):
-            return guess
-    return None
-
-
-def detect_logs_dir():
-    inst = detect_install_dir()
-    if not inst:
-        return None
-    for sub in ("Logs", os.path.join("build", "Logs")):
-        p = os.path.join(inst, sub)
-        if os.path.isdir(p):
-            return p
-    return None
-
-
-def logs_dir(cfg=None):
-    cfg = cfg or config.load()
-    return cfg.get("logsDir") or detect_logs_dir()
-
-
-def _session_key(name):
-    """Orden real de las carpetas de sesión (sus horas no tienen cero a la izquierda)."""
-    m = SESSION_RE.search(name)
-    return tuple(int(x) for x in m.groups()) if m else (0,)
 
 
 class LogWatcher(threading.Thread):
@@ -98,13 +46,17 @@ class LogWatcher(threading.Thread):
             return {"events": list(self.events), "map": self.map, "gameMode": self.game_mode, "folder": self.folder}
 
     def _tick(self):
-        folder = logs_dir()
+        folder = folders.logs_dir(config.load())
         if folder != self.folder:
             self.folder, self._offsets, self._modes = folder, {}, []
         if not folder or not os.path.isdir(folder):
             self.status = "No encontré la carpeta Logs de Tarkov. Elígela en Sincronizar."
             return
-        sessions = sorted((e for e in os.scandir(folder) if e.is_dir() and e.name.startswith("log_")), key=lambda e: _session_key(e.name))
+        if not folders.last_session(folder):
+            self.status = f"Todavía no hay registros en {folder}. Abre el juego una vez." if folders.is_game_logs(folder) else \
+                f"Aquí no hay registros de Tarkov: {folder}. Elige la carpeta Logs, dentro de la del juego."
+            return
+        sessions = sorted((e for e in os.scandir(folder) if e.is_dir() and e.name.startswith("log_")), key=lambda e: folders.session_key(e.name))
         new_events, new_map, files = [], None, 0
         for s in sessions:
             for f in sorted(os.scandir(s.path), key=lambda e: e.name):

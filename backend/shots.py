@@ -5,7 +5,7 @@ import re
 import threading
 import time
 
-from . import config
+from . import config, folders
 from .events import bus
 
 IMG_EXT = (".png", ".jpg", ".jpeg")  # Tarkov puede guardar las capturas en PNG o JPG
@@ -52,7 +52,8 @@ class ShotWatcher(threading.Thread):
                 return
             # Las capturas viejas no cuentan: solo las nuevas.
             self._seen = {e.name for e in os.scandir(folder) if e.name.lower().endswith(IMG_EXT)}
-            self.status = f"Vigilando {folder}"
+            self.status = f"Vigilando {folder}" if folders.find_shots(folder) else \
+                f"Vigilando {folder}, pero ahí no hay capturas del juego. Elige la carpeta Screenshots."
             return
         if not self.folder or not os.path.isdir(self.folder):
             self.folder = None
@@ -61,6 +62,8 @@ class ShotWatcher(threading.Thread):
         for name in fresh:
             self._seen.add(name)
             shot = parse(name)
+            if shot or folders.GAME_SHOT_RE.match(name):
+                self.status = f"Vigilando {self.folder}"
             if shot:
                 bus.publish("position", shot)
             else:

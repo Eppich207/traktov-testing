@@ -17,7 +17,7 @@ import time
 import urllib.request
 import webbrowser
 
-from backend import config, server, update
+from backend import config, folders, server, update
 from backend.hud import hud
 from backend.items import db
 from backend.logs import watcher as log_watcher
@@ -159,6 +159,7 @@ def main():
                         "Close it and open Traktov again."))
         return 1
 
+    folders.repair()
     watcher.start()
     log_watcher.start()
     scanner.start()

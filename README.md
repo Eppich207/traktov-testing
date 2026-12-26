@@ -123,6 +123,7 @@ El celular usa el mapa por pisos; el 3D es solo para el PC.
 
 - **Progreso automático:** lee los registros del juego y marca las misiones que aceptas, completas o fallas.
 - **Mapa automático:** abre el mapa de la partida cuando entras.
+- **Carpetas del juego:** las encuentra solas, aunque estén en otro disco. Si eliges una equivocada, busca la correcta y te avisa.
 - **Exportar e Importar progreso:** guardas una copia y la recuperas cuando quieras.
 
 **[Guía paso a paso para conectarlo con tu juego](CONECTAR.md)**, también si moviste las carpetas a otro disco.
@@ -222,7 +223,7 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 
 **Phone.** Scan a QR code to see the live map and prices on your phone, over your own Wi-Fi.
 
-**Sync.** Reads the game logs to mark the quests you accept, complete or fail, and opens the map of your raid. **[Step-by-step guide to connect it to your game](CONNECT.md)**, also if you moved the folders to another drive.
+**Sync.** Reads the game logs to mark the quests you accept, complete or fail, and opens the map of your raid. It finds the game folders by itself, even on another drive, and if you choose the wrong one it looks for the right one. **[Step-by-step guide to connect it to your game](CONNECT.md)**, also if you moved the folders to another drive.
 
 **Updates.** From v142 on, a button appears at the top when there is a new version. One click downloads it from this page, checks its hash, and reopens Traktov with your progress intact. It never updates unless you ask. Your previous version stays next to it as `Traktov_anterior.exe`.
 

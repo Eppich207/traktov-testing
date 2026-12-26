@@ -11,7 +11,7 @@ No hay ninguna cuenta que vincular ni contraseña que escribir. Traktov conoce t
 
 Casi siempre las encuentra solo, aunque estén en otro disco. Si no aparecen, elígelas a mano:
 
-![Recorrido: abrir Sincronizar, elegir la carpeta Logs, elegir la carpeta Screenshots y ver la posición en el mapa](imagenes/conectar-carpetas.webp)
+![Recorrido: abrir Sincronizar, elegir la carpeta del juego, elegir la carpeta Screenshots y ver la posición en el mapa](imagenes/conectar-carpetas.webp)
 
 ## 1. Revisa si ya está conectado
 
@@ -19,16 +19,18 @@ Abre la pestaña **Sincronizar** y busca **Carpetas del juego**.
 
 ![Carpetas del juego: 1, el estado; 2, la carpeta Logs; 3, la carpeta de capturas](imagenes/carpetas-del-juego.jpg)
 
-En el estado (1) tienen que aparecer estas dos líneas:
+En el estado (1) tienen que aparecer estas dos líneas con un visto verde ✔:
 
-- **Logs: Leyendo…**, con más de 0 sesiones.
-- **Capturas: Vigilando…**, con una ruta que termina en `Screenshots`.
+- **✔ Logs: Leyendo…**
+- **✔ Capturas: Vigilando…**
+
+El signo ⚠ indica qué carpeta falta.
 
 Si están las dos, pasa al [paso 4](#4-haz-la-prueba).
 
 ## 2. Elige la carpeta Logs
 
-Aprieta **Examinar…** en *Carpeta Logs de Tarkov* (2) y elige la carpeta que se llama **`Logs`**. Está dentro de la carpeta donde instalaste el juego:
+Aprieta **Examinar…** en *Carpeta Logs de Tarkov* (2) y elige la carpeta donde instalaste el juego. Traktov busca adentro la que se llama **`Logs`** y te avisa cuál encontró. También puedes elegirla directamente:
 
 | Cómo instalaste el juego | Dónde está |
 |---|---|
@@ -39,11 +41,11 @@ Aprieta **Examinar…** en *Carpeta Logs de Tarkov* (2) y elige la carpeta que s
 - En Steam: clic derecho en el juego → **Administrar** → **Ver archivos locales**. Entra a `build` y ahí está `Logs`.
 - Con el launcher: busca `EscapeFromTarkov.exe` en el Explorador de archivos, clic derecho → **Abrir la ubicación del archivo**. `Logs` está en esa misma carpeta.
 
-Elige `Logs`, no la carpeta del juego ni una de las que hay adentro con nombre `log_…`.
+Este paso necesita la v143 o una más nueva. Con la v142 o una anterior hay que elegir justo la carpeta `Logs`; actualiza con el botón que aparece arriba.
 
 ## 3. Elige la carpeta de capturas
 
-Aprieta **Examinar…** en *Carpeta de capturas* (3) y elige la carpeta **`Screenshots`**. El juego la guarda en tus Documentos:
+Aprieta **Examinar…** en *Carpeta de capturas* (3) y elige tu carpeta **Documentos** o directamente **`Screenshots`**. El juego la guarda ahí:
 
 `Documentos\Escape From Tarkov\Screenshots`
 
@@ -54,10 +56,10 @@ Aprieta **Examinar…** en *Carpeta de capturas* (3) y elige la carpeta **`Scree
 ## 4. Haz la prueba
 
 1. Entra a una partida.
-2. Saca una captura con la tecla del juego. Es <kbd>Impr Pant</kbd>, salvo que la hayas cambiado: la ves en los ajustes del juego, en **Controles**, como **Captura de pantalla**.
+2. Saca una captura con la tecla del juego. El juego viene con <kbd>Impr Pant</kbd>, pero sirve cualquiera que tengas puesta, por ejemplo <kbd>F12</kbd>. La ves y la cambias en los ajustes del juego, en **Controles**, como **Captura de pantalla**.
 3. Mira la pestaña **Mapa** de Traktov: tiene que aparecer tu posición.
 
-Solo sirven las capturas que hace el propio juego, porque escribe tu posición en el nombre del archivo. Las de Windows (<kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>), Steam o la tarjeta gráfica no la traen.
+Solo sirven las capturas que hace el propio juego, porque escribe tu posición en el nombre del archivo. Las de Windows (<kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>), Steam o la tarjeta gráfica no la traen. Steam también usa <kbd>F12</kbd>: si no pusiste esa tecla en los controles del juego, solo sacas la captura de Steam.
 
 ## 5. Marca las misiones que ya tenías
 
@@ -74,11 +76,12 @@ Traktov marca lo que encuentra en los registros guardados en tu PC. Si reinstala
 | Lo que ves | Qué hacer |
 |---|---|
 | **No encontré la carpeta Logs de Tarkov** | Elígela a mano: [paso 2](#2-elige-la-carpeta-logs) |
-| **Leyendo… · 0 sesiones, 0 archivos** | Es la carpeta equivocada. Tiene que ser `Logs`, no la del juego ni una `log_…` |
+| **Aquí no hay registros de Tarkov** | Es la carpeta equivocada. Elige la del juego o la que se llama `Logs` |
+| **Todavía no hay registros** | La carpeta es la correcta. Abre el juego una vez |
+| **Vigilando…, pero ahí no hay capturas del juego** | Es otra carpeta, por ejemplo la de capturas de Windows. Elige la de Documentos: [paso 3](#3-elige-la-carpeta-de-capturas) |
 | **No existe la carpeta… Screenshots** | Saca una captura en el juego. Si sigue igual, elígela a mano: [paso 3](#3-elige-la-carpeta-de-capturas) |
-| **Vigilando…**, pero no aparece tu posición | Revisa que la ruta termine en `Screenshots`, que la captura sea nueva y que la hayas sacado en la partida con la tecla del juego |
-| Escribiste la ruta y no la encuentra | Escríbela sin comillas y aprieta **Guardar** |
-| Moviste el juego y sigue leyendo la carpeta vieja | Elige la `Logs` nueva con **Examinar…** |
+| **Vigilando…**, pero no aparece tu posición | Revisa que la captura sea nueva y que la hayas sacado en la partida con la tecla del juego |
+| Moviste el juego y sigue leyendo la carpeta vieja | Elige la nueva con **Examinar…** |
 | Quieres volver a la detección automática | Borra el texto del cuadro y aprieta **Guardar** |
 | Las misiones son de otro modo | Arriba a la derecha elige **PvP**, **PvP Temporada** o **PvE**: cada uno lleva su propio avance |
 
