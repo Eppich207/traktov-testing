@@ -625,10 +625,10 @@ TT.mapview = (() => {
     }
     if (!show) return;
     for (const lb of cfg.labels || []) {
-      const html = `<div class="map-label" style="font-size:calc(${(lb.size || 100) * 0.12}px * var(--lz, 1));transform:translate(-50%,-50%) rotate(${lb.rotation || 0}deg)">${lb.text}</div>`;
+      const html = `<div class="map-label" style="font-size:calc(${(lb.size || 100) * 0.12}px * var(--lz, 1) * var(--nombres, 1));transform:translate(-50%,-50%) rotate(${lb.rotation || 0}deg)">${lb.text}</div>`;
       const mk = L.marker([lb.position[1], lb.position[0]], { icon: L.divIcon({ className: 'map-label-wrap', html, iconSize: [0, 0] }), interactive: false, zIndexOffset: -1000 });
       Object.assign(mk, labelFloor(lb));
-      mk._lbSmall = (lb.size || 100) < 75;
+      mk._lbSize = lb.size || 100;
       mk.addTo(labelLayer);
     }
     applyLabelFloor();
@@ -640,8 +640,8 @@ TT.mapview = (() => {
   function labelFloor(lb) {
     if (lb.bottom == null || lb.top == null) return { _lbFloor: '', _lbOut: true };
     if (plano) {
-      if (lb.bottom <= -100 || lb.top >= 500) return { _lbFloor: '', _lbOut: true };
-      return { _lbFloor: floorFor([lb.position[0], (lb.bottom + lb.top) / 2, lb.position[1]]), _lbOut: false };
+      const pisos = TT.planos.pisosDeNombre(lb, floorFor);
+      return { _lbPisos: pisos, _lbOut: !pisos };
     }
     let best = null;
     for (const layer of cfg.layers || []) {
@@ -653,17 +653,54 @@ TT.mapview = (() => {
     if (best) return { _lbFloor: best.name, _lbOut: false };
     return { _lbFloor: '', _lbOut: lb.bottom > -100 && lb.top <= 12 };
   }
-  // Muestra los nombres del piso que se está viendo (y los de afuera). Los chicos (locales, rincones)
-  // solo al acercarse, para que no se amontonen.
+  // Muestra los nombres del piso que se está viendo (y los de afuera), sin que se monten: primero los
+  // grandes; cada uno se corre un poco hacia arriba o abajo si lo tapa otro nombre o un ícono, y si no
+  // cabe se oculta hasta acercar el mapa. Cuántos salen lo elige el jugador (TT.settings.mapNames).
+  let labelTurno = 0;
   function applyLabelFloor() {
     if (!map || !labelLayer) return;
-    const near = map.getZoom() - map.getMinZoom() >= 2.5;
+    clearTimeout(labelTurno);
+    labelTurno = setTimeout(acomodarNombres, 0);
+  }
+  function acomodarNombres() {
+    if (!map || !labelLayer) return;
+    const modo = TT.settings.mapNames, near = map.getZoom() - map.getMinZoom() >= 2.5, vistos = [];
+    map.getContainer().style.setProperty('--nombres', TT.settings.mapNamesScale || 1);
     labelLayer.eachLayer((mk) => {
       const el = mk.getElement && mk.getElement();
       if (!el) return;
-      const mine = mk._lbOut || mk._lbFloor === currentFloor;
-      el.style.display = mine && (!mk._lbSmall || near) ? '' : 'none';
+      const mine = mk._lbOut || (mk._lbPisos ? mk._lbPisos.has(currentFloor) : mk._lbFloor === currentFloor);
+      const va = mine && (modo === 'todos' || mk._lbSize >= 75 || near);
+      el.style.display = va ? '' : 'none';
+      el.firstChild.style.top = '0px';
+      if (va) vistos.push({ el, mk });
     });
+    if (modo === 'todos' || !vistos.length) return;
+    const caja = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+    for (const v of vistos) v.c = caja(v.el.firstChild);
+    const iconos = [];
+    for (const { marker } of placed) {
+      const el = marker.getElement();
+      const mi = el && el.querySelector('.mi');
+      if (mi) iconos.push([...caja(mi), el.classList.contains('off-floor') ? 0.5 : 1]); // los de otro piso estorban menos
+    }
+    const pocos = modo === 'pocos', aire = pocos ? [56, 34] : [4, 0], puestos = [];
+    const pisa = (a, b, x, y) => a[0] < b[2] + x && b[0] < a[2] + x && a[1] < b[3] + y && b[1] < a[3] + y;
+    vistos.sort((a, b) => b.mk._lbSize - a.mk._lbSize);
+    for (const v of vistos) {
+      const alto = v.c[3] - v.c[1];
+      let mejor = null;
+      for (const paso of pocos ? [0, -0.75, 0.75] : [0, -0.75, 0.75, -1.4, 1.4]) {
+        const d = paso * alto, r = [v.c[0], v.c[1] + d, v.c[2], v.c[3] + d];
+        if (puestos.some((o) => pisa(r, o, aire[0], aire[1]))) continue;
+        const tapan = iconos.reduce((n, i) => n + (pisa(r, i, -3, -3) ? i[4] : 0), 0);
+        if (!mejor || tapan < mejor.tapan) mejor = { r, d, tapan };
+        if (!tapan) break;
+      }
+      if (!mejor || mejor.tapan > (pocos ? 0.5 : 1)) { v.el.style.display = 'none'; continue; }
+      v.el.firstChild.style.top = Math.round(mejor.d) + 'px';
+      puestos.push(mejor.r);
+    }
   }
 
   function invalidate() { if (map) map.invalidateSize(); }

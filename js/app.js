@@ -1704,6 +1704,11 @@ window.TT = window.TT || {};
     return id in c ? !!c[id] : !!GROUP_COLLAPSED_DEFAULT[id];
   };
 
+  // Nombres de zonas: cuántos y de qué tamaño.
+  const NOMBRES = () => [['pocos', TX('Pocos'), TX('Solo los que caben con espacio alrededor')], ['justos', TX('Normal'), TX('Los que caben sin encimarse; al acercar el mapa aparecen más')], ['todos', TX('Todos'), TX('Todos, aunque se encimen')]];
+  const nombresHtml = () => `<div class="lg-nombres"><div class="seg seg-wide">${NOMBRES().map(([k, n, d]) => `<button data-nombres="${k}" class="${TT.settings.mapNames === k ? 'active' : ''}" title="${esc(d)}">${esc(n)}</button>`).join('')}</div>
+    <label title="${esc(TX('Tamaño de los nombres'))}"><i>A</i><input type="range" data-nombres-talla min="60" max="180" step="5" value="${Math.round((TT.settings.mapNamesScale || 1) * 100)}"><b>A</b></label></div>`;
+
   function renderLegend(byKind, containerKeys, missingNpcs) {
     const open = legendIsOpen();
     const groups = LEGEND.map((g) => {
@@ -1723,6 +1728,7 @@ window.TT = window.TT || {};
         return TX`<div class="lg-hrow">${btn}<button class="lg-x" data-hunt-edit="${id}" title="Cambiar símbolo y color">✎</button><button class="lg-x" data-hunt-del="${id}" title="Dejar de buscar este ítem">×</button></div>`;
       }).join('') + (isHunt && !collapsed && present.length ? TX`<label class="chk small lg-floor" title="Oculta los lugares con poca probabilidad (puntos donde compiten muchos ítems). Los de probabilidad alta se ven más grandes."><input type="checkbox" data-hunt-likely ${huntOnlyLikely() ? 'checked' : ''}> Solo lugares probables</label>` : '')
         + (g.id === 'story' && !collapsed ? TX`<label class="chk small lg-floor" title="Muestra solo los próximos pasos pendientes de cada capítulo (lo que el juego tiene activo). Apágalo para ver todo el capítulo."><input type="checkbox" data-story-now ${storyOnlyNow() ? 'checked' : ''}> Solo lo que toca ahora</label>` : '')
+        + (g.id === 'map' && !collapsed && layerOn('labels') ? nombresHtml() : '')
         + (isHunt && !collapsed ? TX('<button class="lg-add" data-hunt-add title="Elige un ítem y el mapa muestra dónde puede aparecer suelto">＋ Buscar un ítem…</button>') : '');
       return TX`<div class="lg-group ${collapsed ? 'collapsed' : ''}">
         <div class="lg-ghead"><button class="lg-gtoggle" data-group="${g.id}"><span class="chev"></span>${g.title}<span class="lg-gcount">${onCount}/${present.length}</span></button>
@@ -2414,7 +2420,7 @@ window.TT = window.TT || {};
     sizeIn.value = Math.round((TT.settings.mapIconScale || 1) * 100);
     applySize();
     sizeIn.addEventListener('input', () => { TT.settings.mapIconScale = sizeIn.value / 100; applySize(); });
-    sizeIn.addEventListener('change', () => TT.saveSettings());
+    sizeIn.addEventListener('change', () => { TT.saveSettings(); TT.mapview.setLabels(layerOn('labels')); });
     $('#m-fitall').addEventListener('click', () => setTrack(false));
     $('#m-track').classList.toggle('active', !!TT.settings.mapTrack);
     $('#m-fitall').classList.toggle('hidden', !TT.settings.mapTrack);
@@ -2540,8 +2546,22 @@ window.TT = window.TT || {};
       TT.saveSettings();
       renderFloorButtons(renderMap.floors || []);
     });
+    $('#m-legend').addEventListener('input', (e) => {
+      if (!e.target.matches('[data-nombres-talla]')) return;
+      TT.settings.mapNamesScale = e.target.value / 100;
+      TT.saveSettings();
+      TT.mapview.setLabels(true, true);
+    });
     $('#m-legend').addEventListener('click', (e) => {
       if (e.target.closest('[data-only-floor]') || e.target.closest('.lg-floor')) return;
+      const nom = e.target.closest('[data-nombres]');
+      if (nom) {
+        TT.settings.mapNames = nom.dataset.nombres;
+        TT.saveSettings();
+        $$('#m-legend [data-nombres]').forEach((b) => b.classList.toggle('active', b === nom));
+        return TT.mapview.setLabels(true);
+      }
+      if (e.target.closest('.lg-nombres')) return;
       if (e.target.closest('[data-hunt-add]')) return openHuntDialog();
       const he = e.target.closest('[data-hunt-edit]');
       if (he) return openHuntDialog(he.dataset.huntEdit);
@@ -3369,7 +3389,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 144;
+  const WEB_VERSION = 145;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 

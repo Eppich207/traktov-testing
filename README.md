@@ -36,6 +36,7 @@ Son 13 mapas propios, dibujados piso por piso. Te acercas con la rueda y se dist
 - **Salidas y tránsitos:** de PMC, de Scav y compartidas, con foto y con la palanca que hay que activar antes, si la tiene.
 - **Buscar un ítem:** eliges un ítem y el mapa marca dónde puede aparecer, con los lugares más probables más grandes.
 - **Leyenda:** muestras u ocultas spawns, jefes, cultistas, Rogues, Raiders, francotiradores, contenedores, campos minados, armas fijas y paradas del BTR.
+- **Nombres de zonas:** eliges cuántos ver (pocos, normal o todos) y su tamaño. En normal no se enciman.
 - **Marcar un punto:** pones a mano el lugar de un objetivo.
 - **Paneles a tu gusto:** se mueven, se agrandan y se ocultan con la tecla H.
 
@@ -204,6 +205,7 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 - **What to bring:** the keys, markers and items your quests need on that map.
 - **Keys and doors:** which key opens each door, and where that key can spawn.
 - **Floors, legend, extracts, transits and item search:** show or hide each type of marker and find where an item can spawn.
+- **Area names:** choose few, normal or all, and their size, from the legend.
 
 **3D map.** The same 13 maps with their buildings, furniture and tunnels.
 - **Free camera:** move, rotate and zoom. **From above** looks straight down.

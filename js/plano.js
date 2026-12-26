@@ -201,5 +201,19 @@ TT.planos = (() => {
     });
     return new Capa(Object.assign({ tileSize: 512, keepBuffer: 1, className: 'plano' }, opciones));
   }
-  return { de, abrir, capa, dibujar, pisoDe, corregir, fondo, alturaDe, nombre, numero, quitar: (key) => { delete M[key]; } };
+  // Pisos en que va un nombre de zona según su rango de altura (los datos usan ±10000 como «sin límite»).
+  // null: sin rango útil, se ve en todos.
+  function pisosDeNombre(lb, floorFor) {
+    if (lb.bottom == null || lb.top == null || (lb.bottom <= -100 && lb.top >= 500)) return null;
+    const abajo = lb.bottom <= -100, de = abajo ? lb.top - 3 : Math.min(lb.bottom + 1.2, (lb.bottom + lb.top) / 2), hasta = lb.top >= 500 ? lb.bottom + 25 : lb.top, s = new Set();
+    for (let y = de; y < hasta; y += 1) {
+      const f = floorFor([lb.position[0], y, lb.position[1]]);
+      if (!f && !abajo && s.size && !s.has('')) break; // ya pasó el techo del edificio
+      s.add(f);
+    }
+    if (abajo && s.size > 1) s.delete(''); // más abajo que el último sótano, el mapa responde «planta principal»
+    return s;
+  }
+
+  return { de, abrir, capa, dibujar, pisosDeNombre, pisoDe, corregir, fondo, alturaDe, nombre, numero, quitar: (key) => { delete M[key]; } };
 })();

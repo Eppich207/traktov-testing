@@ -351,6 +351,12 @@ body.map-only-floor .leaflet-marker-pane .off-floor { display: none !important; 
 .mi-wrap.off-floor:hover { opacity: 1 !important; }
 .mi-wrap.off-floor:hover .mi { transform: scale(var(--mk, 1)); filter: none; }
 .map-label-wrap { background: none; border: 0; }
+.lg-nombres { padding: 2px 8px 6px; }
+.lg-nombres .seg-wide { margin-bottom: 4px; }
+.lg-nombres label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.lg-nombres i { font-size: 11px; font-style: normal; }
+.lg-nombres b { font-size: 16px; }
+.lg-nombres input { flex: 1; min-width: 0; }
 .map-label { position: absolute; white-space: nowrap; color: #f4f6f8; font-weight: 700; paint-order: stroke; -webkit-text-stroke: 3px rgba(12,15,18,0.92); text-shadow: 0 0 4px #000; pointer-events: none; letter-spacing: 0.3px; }
 .pp-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
 .pp-icon { width: 34px; height: 34px; border-radius: 4px; background: #22272d; }

@@ -131,12 +131,13 @@ function syncOverlay() {
 }
 // Nombres de lugares: los chicos salen al acercarse, y si dos se enciman queda el más grande.
 function lugarVisible(it, lejos) {
-  if (!showLabels || (currentFloor && it.piso && it.piso !== currentFloor)) return false;
-  return it.talla >= 90 || lejos < 380;
+  if (!showLabels || (currentFloor && it.pisos && !it.pisos.has(currentFloor))) return false;
+  return T.settings.mapNames === 'todos' || it.talla >= 90 || lejos < 380;
 }
 function choca(puestos, s, it) {
-  const w = it.ancho, x = s[0] - w / 2;
-  for (const o of puestos) if (Math.abs(o[1] - s[1]) < 18 && x < o[0] + o[2] && o[0] < x + w) return true;
+  const modo = T.settings.mapNames, k = T.settings.mapNamesScale || 1, ax = modo === 'pocos' ? 56 : 0, ay = 18 * k + (modo === 'pocos' ? 34 : 0), w = it.ancho, x = s[0] - w / 2;
+  if (modo === 'todos') return false;
+  for (const o of puestos) if (Math.abs(o[1] - s[1]) < ay && x < o[0] + o[2] + ax && o[0] < x + w + ax) return true;
   puestos.push([x, s[1], w]);
   return false;
 }
@@ -145,11 +146,11 @@ function ponerLugares() {
   removeItems(lugares); lugares = [];
   const L = (cfg.labels || []).filter((l) => l.text && l.position).sort((a, b) => (b.size || 100) - (a.size || 100));
   for (const l of L) {
-    const alto = l.bottom != null && l.top != null && l.bottom > -100 && l.top < 500 ? (l.bottom + l.top) / 2 : null, p = [l.position[0], alto, l.position[1]];
+    const pisos = T.planos.pisosDeNombre(l, floorFor), alto = !pisos ? null : l.bottom <= -100 ? l.top - 1 : l.top >= 500 ? l.bottom + 1 : (l.bottom + l.top) / 2, p = [l.position[0], alto, l.position[1]];
     const el = document.createElement('div');
     el.className = 'm3d-lugar'; el.textContent = l.text;
-    const ancho = l.text.length * 7.2 + 8, it = addItem(el, worldOf(p), ancho / 2, 10, { lugar: true, talla: l.size || 100, ancho, piso: alto == null ? '' : floorFor(p) });
-    el.style.width = ancho + 'px';
+    const k = T.settings.mapNamesScale || 1, ancho = l.text.length * 7.2 * k + 8, it = addItem(el, worldOf(p), ancho / 2, 10 * k, { lugar: true, talla: l.size || 100, ancho, pisos });
+    Object.assign(el.style, { width: ancho + 'px', fontSize: 13 * k + 'px', lineHeight: 20 * k + 'px' });
     lugares.push(it);
   }
 }
@@ -679,7 +680,7 @@ function setFloor(name) {
   if (real) { real.ponerPiso(T.mapas3d.numero(currentFloor)); dimAll(); render(); }
   document.dispatchEvent(new CustomEvent('tt-floor', { detail: currentFloor }));
 }
-function setLabels(on) { showLabels = !!on; render(); }
+function setLabels(on, talla) { showLabels = !!on; if (talla && cfg && real) ponerLugares(); render(); }
 function invalidate() { size(); }
 function fit() { if (real) real.verTodo(); }
 const currentConfig = () => cfg;
