@@ -219,6 +219,7 @@ main { height: calc(100% - 52px); }
 .steps { margin: 0 0 10px; padding-left: 20px; }
 .steps li { margin: 3px 0; }
 .drop { border: 2px dashed var(--line); border-radius: 6px; padding: 22px; text-align: center; color: var(--muted); margin: 8px 0; outline: none; }
+.drop.opcional { padding: 10px; border-width: 1px; font-size: 13px; }
 .drop.over, .drop:focus { border-color: var(--accent); color: var(--text); }
 .small { font-size: 12px; }
 .scan-list { list-style: none; padding: 0; margin: 8px 0; max-height: 360px; overflow: auto; }

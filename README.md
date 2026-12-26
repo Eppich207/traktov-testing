@@ -79,7 +79,7 @@ Las rutas se dibujan en el mapa 3D.
 - **Tarjetas, Listado o Árbol:** el árbol muestra qué misión abre cuál.
 - **Objetivo:** dices qué quieres conseguir (Kappa, un comerciante, un ítem, un módulo del hideout, un final) y te dice qué misiones hacer primero y qué te falta.
 - **Historia:** los capítulos de la trama paso a paso, con fotos y con sus lugares en el mapa.
-- **Detectar misiones activas:** pegas una captura de la pantalla de Tareas y las marca. El texto se lee en tu PC.
+- **Detectar misiones activas:** sacas una captura de la pantalla de Tareas con la tecla del juego y Traktov la lee sola; revisas la lista y la aplicas. También puedes pegar una imagen. El texto se lee en tu PC.
 - **Mi PMC:** nivel, facción y lealtad con cada comerciante, para que solo aparezca lo que puedes hacer.
 - **Tres modos:** PvP, PvP Temporada y PvE, cada uno con su propio progreso.
 
@@ -215,6 +215,7 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 
 **Quests and Story.** Every quest by trader, as **Cards**, **List** or **Tree**, plus the story chapters step by step.
 - **Goals:** choose Kappa, a trader, an item, a hideout module or an ending, and it tells you which quests to do first.
+- **Quest detection:** take a screenshot of the Tasks screen with the in-game key and Traktov reads it by itself; check the list and apply it. You can also paste an image.
 - **My PMC:** your level, faction and trader loyalty. PvP, PvP Season and PvE keep separate progress.
 
 **Looting.** Hover over an item in game to see its market price, best trader and value per slot, and how many you still need. The **HUD** shows it in a small window you can customise.

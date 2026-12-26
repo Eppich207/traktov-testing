@@ -2949,12 +2949,23 @@ window.TT = window.TT || {};
   let scanFound = [];
   // Cuántas misiones aportó cada imagen leída (desde la última vez que se aplicó o descartó la lista).
   let scanLog = [];
-  async function runScan(blobs) {
+  // auto: captura hecha con la tecla del juego. Puede ser de cualquier menú: solo se cambia de pestaña si trae algo nuevo.
+  async function runScan(blobs, auto) {
     if (!blobs.length) return;
     const status = $('#scan-status');
     try {
       for (let i = 0; i < blobs.length; i++) {
         const found = await TT.scanner.scan([blobs[i]], (m) => (status.textContent = blobs.length > 1 ? TX`Imagen ${i + 1} de ${blobs.length}: ${m}` : m));
+        if (auto && currentView !== 'pmc') {
+          const nuevas = found.filter((f) => !['active', 'completed'].includes(L.taskStatus(TT.D.tasks[f.id])));
+          if (!nuevas.length) {
+            status.textContent = '';
+            if (found.length) toast(TX('Captura leída: sus misiones ya estaban marcadas.'));
+            return;
+          }
+          switchView('pmc');
+          setTimeout(() => $('#scan-results').scrollIntoView({ block: 'center' }), 50);
+        }
         const known = new Set(scanFound.map((f) => f.id));
         const fresh = found.filter((f) => !known.has(f.id));
         scanFound.push(...fresh);
@@ -3071,7 +3082,7 @@ window.TT = window.TT || {};
       }
     } else if (ev.type === 'menu-shot') {
       if (TT.settings.scanAuto) {
-        ev.file.then((f) => { switchView('pmc'); runScan([f]); });
+        ev.file.then((f) => runScan([f], true));
       }
     } else if (ev.type === 'position') {
       const cfg = shotMapConfig();
@@ -3358,7 +3369,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 143;
+  const WEB_VERSION = 144;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 
@@ -3643,7 +3654,7 @@ window.TT = window.TT || {};
           },
           menushot: (m) => {
             if (!TT.settings.scanAuto) return;
-            fetch('/api/shot?name=' + encodeURIComponent(m.name)).then((r) => r.blob()).then((b) => { switchView('pmc'); runScan([b]); });
+            fetch('/api/shot?name=' + encodeURIComponent(m.name)).then((r) => (r.ok ? r.blob() : null)).then((b) => b && runScan([b], true));
           },
           // Otra ventana (por ejemplo la versión anterior en el navegador) guardó un progreso más nuevo.
           progress: async (d) => {

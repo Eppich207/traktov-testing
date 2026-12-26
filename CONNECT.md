@@ -68,8 +68,10 @@ Only screenshots taken by the game itself work, because it writes your position 
 Traktov marks what it finds in the logs saved on your PC. If you reinstalled the game or deleted logs, older quests will be missing. To catch up:
 
 1. In Traktov, open **My PMC** and find **Detect your active quests from a screenshot**.
-2. In the game, open **Character → Tasks** and take a screenshot of the list. Here <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> does work.
-3. Paste it into Traktov with <kbd>Ctrl</kbd> + <kbd>V</kbd>, check what was detected and press **Apply**. Quests that come before your active ones are marked as completed.
+2. In the game, outside a raid, open **Character → Tasks** and take a screenshot with the same in-game key. Traktov reads it by itself and shows you the list. If you have many quests, scroll down and take another one.
+3. Check what was detected and press **Apply**. Quests that come before your active ones are marked as completed.
+
+Optional: you can also paste an image there with <kbd>Ctrl</kbd> + <kbd>V</kbd>, drop it or choose it. Any screenshot works for this step, even one from Windows.
 
 ![Detect your active quests from a screenshot](imagenes/detect-quests.jpg)
 

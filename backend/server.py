@@ -308,8 +308,17 @@ def make_handler(root, port):
             path = os.path.join(folder, os.path.basename(name))
             if not name.lower().endswith((".png", ".jpg", ".jpeg")) or not os.path.isfile(path):
                 return self._json({"error": "No existe"}, 404)
-            with open(path, "rb") as f:
-                data = f.read()
+            # El aviso sale apenas aparece el archivo: esperar a que el juego termine de escribirlo.
+            data, limit = b"", time.time() + 4
+            while True:
+                try:
+                    with open(path, "rb") as f:
+                        data = f.read()
+                except OSError:
+                    data = b""
+                if b"IEND" in data[-12:] or data.endswith(b"\xff\xd9") or time.time() > limit:
+                    break
+                time.sleep(0.15)
             self.send_response(200)
             self.send_header("Content-Type", "image/png" if name.lower().endswith(".png") else "image/jpeg")
             self.send_header("Content-Length", str(len(data)))

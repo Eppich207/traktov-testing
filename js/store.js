@@ -81,6 +81,7 @@ TT.settings = Object.assign({
   mapLayers: { expmc: true, exscav: false, exshared: true, extransit: true, spawnpmc: false, spawnscav: false, boss: false, key: false },
   mapIconScale: 0.85,       // tamaño de los íconos del mapa (1 = normal)
   autoMapFromLogs: true,
+  scanAuto: true,           // lee solas las capturas del menú hechas con la tecla del juego
   questFilters: { status: 'available', trader: 'all', map: 'all', search: '', kappa: false },
   itemFilters: { source: 'all', search: '', firOnly: false, hideDone: true },
 }, TT.ls.get('tt-settings', {}));

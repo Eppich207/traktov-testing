@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Traktov</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==">
-  <link rel="stylesheet" href="css/app.css?v=143">
+  <link rel="stylesheet" href="css/app.css?v=144">
 </head>
 <body>
   <header class="topbar">
@@ -61,14 +61,14 @@
         <div class="card">
           <h3>Detectar tus misiones activas desde una captura</h3>
           <ol class="steps">
-            <li>En Tarkov abre <b>Personaje → Tareas</b> (o la pestaña Tareas de un comerciante).</li>
-            <li>Haz una captura: <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> y luego <kbd>Ctrl</kbd>+<kbd>V</kbd> aquí, o arrastra la imagen, o elígela. Si la lista es larga, haz varias capturas desplazándote.</li>
+            <li>En Tarkov, fuera de la partida, abre <b>Personaje → Tareas</b> (o la pestaña Tareas de un comerciante).</li>
+            <li>Saca una captura con <b>la tecla del juego</b> (Impr Pant, o la que tengas puesta en Controles). Traktov la lee sola. Si la lista es larga, baja y saca otra.</li>
             <li>Revisa lo que se detectó y pulsa <b>Aplicar</b>. Las misiones que se marcan activas dejan sus misiones previas como completadas.</li>
           </ol>
-          <div id="scan-drop" class="drop" tabindex="0">Pega (Ctrl+V) o arrastra aquí las capturas · <label class="btn small">Elegir imágenes<input id="scan-files" type="file" accept="image/*" multiple hidden></label></div>
-          <label class="chk"><input id="scan-auto" type="checkbox"> Escanear también las capturas del menú que hagas con la tecla del juego (carpeta Screenshots conectada)</label>
+          <label class="chk"><input id="scan-auto" type="checkbox"> Leer solas las capturas que saco con la tecla del juego</label>
           <div id="scan-status" class="status"></div>
           <div id="scan-results"></div>
+          <div id="scan-drop" class="drop opcional" tabindex="0"><b>Opcional:</b> también puedes pegar aquí una imagen (Ctrl+V), arrastrarla o <label class="btn small">Elegir imágenes<input id="scan-files" type="file" accept="image/*" multiple hidden></label></div>
           <p class="muted small">El texto se lee en tu PC con el lector de Windows. La imagen no se sube a ningún lado y el juego no se toca.</p>
         </div>
       </div>
@@ -378,40 +378,40 @@
   <div id="modal" class="modal hidden"><div class="modal-box"><button class="modal-close" aria-label="Cerrar">×</button><div id="modal-body"></div></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="></script>
-  <script src="js/en.js?v=143"></script>
-  <script src="js/idioma.js?v=143"></script>
-  <script src="js/store.js?v=143"></script>
-  <script src="js/apoyo.js?v=143"></script>
-  <script src="js/sugerencias.js?v=143"></script>
-  <script src="js/data.js?v=143"></script>
-  <script src="js/extraquests.js?v=143"></script>
-  <script src="js/aldia.js?v=143"></script>
-  <script src="js/lealtad.js?v=143"></script>
-  <script src="js/questfix.js?v=143"></script>
-  <script src="js/spotphotos.js?v=143"></script>
-  <script src="js/logic.js?v=143"></script>
-  <script src="js/graph.js?v=143"></script>
-  <script src="js/icons.js?v=143"></script>
-  <script src="js/plano.js?v=143"></script>
-  <script src="js/mapview.js?v=143"></script>
-  <script src="js/mapas3d.js?v=143"></script>
-  <script src="js/mapswitch.js?v=143"></script>
-  <script src="js/gamesync.js?v=143"></script>
-  <script src="js/remote.js?v=143"></script>
-  <script src="js/actualizar.js?v=143"></script>
-  <script src="js/story.js?v=143"></script>
-  <script src="js/scanner.js?v=143"></script>
-  <script src="js/goals.js?v=143"></script>
-  <script src="js/wiki.js?v=143"></script>
-  <script src="js/salidas.js?v=143"></script>
-  <script src="js/palancas.js?v=143"></script>
-  <script src="js/ruta.js?v=143"></script>
-  <script src="js/paneles.js?v=143"></script>
-  <script src="js/llevar.js?v=143"></script>
-  <script src="js/storyspots.js?v=143"></script>
-  <script src="js/storyes.js?v=143"></script>
-  <script src="js/app.js?v=143"></script>
+  <script src="js/en.js?v=144"></script>
+  <script src="js/idioma.js?v=144"></script>
+  <script src="js/store.js?v=144"></script>
+  <script src="js/apoyo.js?v=144"></script>
+  <script src="js/sugerencias.js?v=144"></script>
+  <script src="js/data.js?v=144"></script>
+  <script src="js/extraquests.js?v=144"></script>
+  <script src="js/aldia.js?v=144"></script>
+  <script src="js/lealtad.js?v=144"></script>
+  <script src="js/questfix.js?v=144"></script>
+  <script src="js/spotphotos.js?v=144"></script>
+  <script src="js/logic.js?v=144"></script>
+  <script src="js/graph.js?v=144"></script>
+  <script src="js/icons.js?v=144"></script>
+  <script src="js/plano.js?v=144"></script>
+  <script src="js/mapview.js?v=144"></script>
+  <script src="js/mapas3d.js?v=144"></script>
+  <script src="js/mapswitch.js?v=144"></script>
+  <script src="js/gamesync.js?v=144"></script>
+  <script src="js/remote.js?v=144"></script>
+  <script src="js/actualizar.js?v=144"></script>
+  <script src="js/story.js?v=144"></script>
+  <script src="js/scanner.js?v=144"></script>
+  <script src="js/goals.js?v=144"></script>
+  <script src="js/wiki.js?v=144"></script>
+  <script src="js/salidas.js?v=144"></script>
+  <script src="js/palancas.js?v=144"></script>
+  <script src="js/ruta.js?v=144"></script>
+  <script src="js/paneles.js?v=144"></script>
+  <script src="js/llevar.js?v=144"></script>
+  <script src="js/storyspots.js?v=144"></script>
+  <script src="js/storyes.js?v=144"></script>
+  <script src="js/app.js?v=144"></script>
   <script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js"}}</script>
-  <script type="module" src="js/mapview3d.js?v=143"></script>
+  <script type="module" src="js/mapview3d.js?v=144"></script>
 </body>
 </html>

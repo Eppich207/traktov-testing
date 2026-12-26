@@ -68,8 +68,10 @@ Solo sirven las capturas que hace el propio juego, porque escribe tu posición e
 Traktov marca lo que encuentra en los registros guardados en tu PC. Si reinstalaste el juego o borraste registros, faltarán misiones antiguas. Para ponerte al día:
 
 1. En Traktov abre **Mi PMC** y busca **Detectar tus misiones activas desde una captura**.
-2. En el juego abre **Personaje → Tareas** y saca una captura de la lista. Aquí sí sirve <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>.
-3. Pégala en Traktov con <kbd>Ctrl</kbd> + <kbd>V</kbd>, revisa lo detectado y aprieta **Aplicar**. Las misiones anteriores a las que tienes activas quedan completadas.
+2. En el juego, fuera de la partida, abre **Personaje → Tareas** y saca una captura con la misma tecla del juego. Traktov la lee sola y te muestra la lista. Si tienes muchas misiones, baja y saca otra.
+3. Revisa lo detectado y aprieta **Aplicar**. Las misiones anteriores a las que tienes activas quedan completadas.
+
+Opcional: también puedes pegar ahí una imagen con <kbd>Ctrl</kbd> + <kbd>V</kbd>, arrastrarla o elegirla. En este paso sirve cualquier captura, incluso la de Windows.
 
 ![Detectar tus misiones activas desde una captura](imagenes/detectar-misiones.jpg)
 
