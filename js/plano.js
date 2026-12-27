@@ -4,13 +4,13 @@ window.TT = window.TT || {};
 TT.planos = (() => {
   // mapa: [archivo, niveles con plano]. El 1 es la planta principal, con el exterior.
   const M = {
-    'customs': ['customs', [-1, 1, 2, 3, 4]], 'factory': ['factory', [-1, 1, 2, 3, 4, 5]],
-    'ground-zero': ['ground-zero', [-2, -1, 1, 2, 3, 4]], 'icebreaker': ['icebreaker', [-2, -1, 1, 2, 3, 4, 5, 6, 7]],
-    'interchange': ['interchange', [-2, -1, 1, 2, 3]], 'the-lab': ['lab', [-1, 1, 2, 3]],
-    'the-labyrinth': ['labyrinth', [1]], 'lighthouse': ['lighthouse', [-1, 1, 2, 3, 4]],
-    'reserve': ['reserve', [-2, -1, 1, 2, 3, 4, 5]], 'shoreline': ['shoreline', [-1, 1, 2, 3]],
-    'streets-of-tarkov': ['streets', [-1, 1, 2, 3, 4, 5, 6]], 'terminal': ['terminal', [1, 2]],
-    'woods': ['woods', [-1, 1, 2, 3]],
+    'customs': ['customs', [-1, 1, 2, 3, 4]], 'end-of-the-line': ['end-of-the-line', [1, 2, 3, 4, 5, 6]],
+    'factory': ['factory', [-1, 1, 2, 3, 4, 5]], 'ground-zero': ['ground-zero', [-2, -1, 1, 2, 3, 4]],
+    'icebreaker': ['icebreaker', [-2, -1, 1, 2, 3, 4, 5, 6, 7]], 'interchange': ['interchange', [-2, -1, 1, 2, 3]],
+    'the-lab': ['lab', [-1, 1, 2, 3]], 'the-labyrinth': ['labyrinth', [1]],
+    'lighthouse': ['lighthouse', [-1, 1, 2, 3, 4]], 'reserve': ['reserve', [-2, -1, 1, 2, 3, 4, 5]],
+    'shoreline': ['shoreline', [-1, 1, 2, 3]], 'streets-of-tarkov': ['streets', [-1, 1, 2, 3, 4, 5, 6]],
+    'terminal': ['terminal', [1, 2]], 'woods': ['woods', [-1, 1, 2, 3, 4]],
   };
   const version = (/\?v=\d+/.exec((document.currentScript || {}).src || '') || [''])[0];
   const puede = typeof DecompressionStream === 'function' && typeof Path2D === 'function';

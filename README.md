@@ -23,7 +23,7 @@ Compañero para Escape from Tarkov, para Windows, en español y en inglés. Es g
 
 ### Mapa
 
-Son 13 mapas propios, dibujados piso por piso. Te acercas con la rueda y se distinguen los muros, las puertas y las ventanas de cada pieza.
+Son 14 mapas propios, dibujados piso por piso, incluido el búnker End of the Line. Te acercas con la rueda y se distinguen los muros, las puertas y las ventanas de cada pieza.
 
 ![Customs de lejos y, al lado, los dormitorios de cerca con la llave que abre una puerta](imagenes/plano-acercar.jpg)
 
@@ -33,9 +33,9 @@ Son 13 mapas propios, dibujados piso por piso. Te acercas con la rueda y se dist
 - **Misiones en el mapa:** cada objetivo con su ícono, su zona y una foto del lugar.
 - **Qué llevar:** la lista de llaves, marcadores y objetos que piden tus misiones en ese mapa, para marcar mientras armas el inventario.
 - **Llaves y puertas:** qué llave abre cada puerta y dónde puede aparecer esa llave.
-- **Salidas y tránsitos:** de PMC, de Scav y compartidas, con foto y con la palanca que hay que activar antes, si la tiene.
+- **Salidas y tránsitos:** de PMC, de Scav y compartidas, con foto y con la palanca que hay que activar antes, si la tiene. En tu perfil de temporada, cada salida dice además qué pide: navegador GPS, ir sin mochila, no ser enemigo de la UNTAR, euros o esperar unos minutos.
 - **Buscar un ítem:** eliges un ítem y el mapa marca dónde puede aparecer, con los lugares más probables más grandes.
-- **Leyenda:** muestras u ocultas spawns, jefes, cultistas, Rogues, Raiders, francotiradores, contenedores, campos minados, armas fijas y paradas del BTR.
+- **Leyenda:** muestras u ocultas spawns, jefes, cultistas, Rogues, Raiders, soldados de la UNTAR y las zonas que tienen cerradas, francotiradores, contenedores, campos minados, armas fijas y paradas del BTR.
 - **Nombres de zonas:** eliges cuántos ver (pocos, normal o todos) y su tamaño. En normal no se enciman.
 - **Marcar un punto:** pones a mano el lugar de un objetivo.
 - **Paneles a tu gusto:** se mueven, se agrandan y se ocultan con la tecla H.
@@ -44,7 +44,7 @@ Son 13 mapas propios, dibujados piso por piso. Te acercas con la rueda y se dist
 
 ### Mapa 3D
 
-Los mismos 13 mapas con sus edificios, muebles y túneles.
+Los mismos 14 mapas con sus edificios, muebles y túneles.
 
 ![El Resort de Shoreline desde cuatro cámaras: a ras de los árboles, desde arriba, con el piso 2 abierto y de cerca](imagenes/camara-3d.jpg)
 
@@ -158,7 +158,7 @@ Necesitas Windows 10 u 11 de 64 bits.
 2. Abre `Traktov.exe`.
 3. En **Sincronizar**, revisa que haya encontrado las carpetas del juego. Si no, elígelas con **Examinar**: [guía paso a paso](CONECTAR.md).
 
-**Mapas 3D (opcional, cerca de 870 MB):** sin ellos la app funciona igual, con el mapa por pisos y sin 3D ni rutas. Para tenerlos, baja `mapas-3d.zip` y descomprímelo en la misma carpeta de `Traktov.exe`. Tiene que quedar `mapa3d\datos` al lado del programa. Cada mapa es una carpeta: puedes borrar los que no uses y todo lo demás sigue igual.
+**Mapas 3D (opcional, cerca de 920 MB):** sin ellos la app funciona igual, con el mapa por pisos y sin 3D ni rutas. Para tenerlos, baja `mapas-3d.zip` y descomprímelo en la misma carpeta de `Traktov.exe`. Tiene que quedar `mapa3d\datos` al lado del programa. Cada mapa es una carpeta: puedes borrar los que no uses y todo lo demás sigue igual.
 
 **Avisos que puede mostrar Windows**
 - *«Windows protegió su PC»*: aparece porque el programa no tiene firma digital, que es de pago. Si lo bajaste de esta página, elige **Más información** y luego **Ejecutar de todas formas**. En cada versión publicamos la huella SHA-256 para que compruebes que el archivo es el original.
@@ -201,15 +201,16 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 
 ### Features
 
-**Map.** 13 maps of its own, drawn floor by floor.
+**Map.** 14 maps of its own, drawn floor by floor, including the End of the Line bunker.
 - **Your position:** every in-game screenshot marks where you are and which way you are facing.
 - **Tracking:** shows only your area and lists what is around you, with distance and direction.
 - **What to bring:** the keys, markers and items your quests need on that map.
 - **Keys and doors:** which key opens each door, and where that key can spawn.
 - **Floors, legend, extracts, transits and item search:** show or hide each type of marker and find where an item can spawn.
+- **Season extracts:** on your season profile, each extract says what it needs: a GPS navigator, no backpack, not being hostile to UNTAR, euros or waiting a few minutes. The zones closed by UNTAR are marked too.
 - **Area names:** choose few, normal or all, and their size, from the legend.
 
-**3D map.** The same 13 maps with their buildings, furniture and tunnels.
+**3D map.** The same 14 maps with their buildings, furniture and tunnels.
 - **Free camera:** move, rotate and zoom. **From above** looks straight down.
 - **Interiors by floor:** open a building on any floor, basements included.
 - **Walk:** explore the map on foot with W A S D.
@@ -242,7 +243,7 @@ You need 64-bit Windows 10 or 11.
 2. Open `Traktov.exe`. Windows may warn you because the program has no paid digital signature: choose **More info**, then **Run anyway**. Each release lists its SHA-256 so you can check the file.
 3. In **Sync**, check that it found the game folders. If not, follow the [step-by-step guide](CONNECT.md).
 
-**3D maps and routes (optional, about 870 MB):** download `mapas-3d.zip` and unzip it into the same folder as `Traktov.exe`.
+**3D maps and routes (optional, about 920 MB):** download `mapas-3d.zip` and unzip it into the same folder as `Traktov.exe`.
 
 ### Is it safe?
 

@@ -6,6 +6,7 @@ TT.mapas3d = (() => {
     customs: ['customs', 4, 2], factory: ['factory', 5, 1], 'ground-zero': ['ground-zero', 4, 2], icebreaker: ['icebreaker', 7, 2],
     interchange: ['interchange', 3, 2], 'the-lab': ['lab', 3, 1], 'the-labyrinth': ['labyrinth', 1, 0], lighthouse: ['lighthouse', 4, 2],
     reserve: ['reserve', 5, 2], shoreline: ['shoreline', 3, 2], 'streets-of-tarkov': ['streets', 6, 1], terminal: ['terminal', 2, 0], woods: ['woods', 4, 2],
+    'end-of-the-line': ['end-of-the-line', 6, 0],
   };
   const pc = !new URLSearchParams(location.search).has('remoto') && !(window.matchMedia && matchMedia('(hover: none)').matches)
     && typeof DecompressionStream === 'function';

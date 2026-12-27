@@ -999,15 +999,15 @@ window.TT = window.TT || {};
     { id: 'hunt', title: TX('Ítems buscados'), keys: [] },
     { id: 'exits', title: TX('Salidas'), keys: ['expmc', 'exscav', 'exshared', 'extransit'] },
     { id: 'spawns', title: TX('Spawns de jugadores'), keys: ['spawnpmc', 'spawnscav'] },
-    { id: 'enemies', title: TX('Enemigos'), keys: ['boss', 'cultist', 'rogue', 'raider', 'blackdiv', 'sniper'] },
+    { id: 'enemies', title: TX('Enemigos'), keys: ['boss', 'cultist', 'rogue', 'raider', 'blackdiv', 'untar', 'sniper'] },
     { id: 'loot', title: TX('Botín'), keys: ['key'] },
     { id: 'containers', title: TX('Contenedores'), keys: [] },
     { id: 'mechanics', title: TX('Llaves y mecanismos'), keys: ['keyspawn', 'lock', 'switch'] },
-    { id: 'other', title: TX('Peligros y otros'), keys: ['minefield', 'stationary', 'btr'] },
+    { id: 'other', title: TX('Peligros y otros'), keys: ['cerrada', 'minefield', 'stationary', 'btr'] },
     { id: 'pvp', title: TX('Zonas de PvP'), keys: ['pvp'] },
     { id: 'map', title: TX('Mapa'), keys: ['labels'] },
   ];
-  const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, pvp: true, story: true, keyspawn: true };
+  const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, pvp: true, story: true, keyspawn: true, cerrada: true };
   const GROUP_COLLAPSED_DEFAULT = { containers: true, mechanics: true, other: true, spawns: true, pvp: true };
   const layerOn = (k) => (k in TT.settings.mapLayers ? !!TT.settings.mapLayers[k] : k.startsWith('h:') || k.startsWith('st:') ? true : !!LAYER_DEFAULTS[k]);
   // Ítems buscados: los elige el jugador (con color y símbolo) y valen para todos los mapas.
@@ -1166,7 +1166,7 @@ window.TT = window.TT || {};
         const key = 'ex' + (factionLabel[ex.faction] ? ex.faction : 'shared');
         const title = TX`Salida ${factionLabel[ex.faction] || ''}`;
         const lever = (TT.palancas.exits[cfg.key] || {})[ex.key];
-        byKind[key].push({ kind: key, p: ex.pos, tooltip: `<b>${title}</b><br>${esc(ex.name)}`, popup: () => exitPopup(title, ex.name, exPhotos[ex.key], ex.faction === 'scav', lever), onClick: lever && (() => showLever(ex, lever, exPhotos[ex.key])) });
+        byKind[key].push({ kind: key, p: ex.pos, tooltip: `<b>${title}</b><br>${esc(ex.name)}`, popup: () => exitPopup(title, ex.name, exPhotos[ex.key], ex.faction === 'scav', lever, ex.nota), onClick: lever && (() => showLever(ex, lever, exPhotos[ex.key])) });
       }
       for (const tr of m.transits) byKind.extransit.push({ kind: 'extransit', p: tr.pos, tooltip: TX`<b>Tránsito</b><br>${esc(tr.name)}`, popup: () => exitPopup(TX('Tránsito'), tr.name, exPhotos[tr.key]) });
       for (const sp of groupSpawns(m.spawns || [])) {
@@ -1212,6 +1212,7 @@ window.TT = window.TT || {};
         const k = hz.type === 'sniper' ? 'sniper' : 'minefield';
         byKind[k].push({ kind: k, p: hz.pos, outline: hz.outline, tooltip: k === 'sniper' ? TX('Zona de francotirador scav') : TX`Peligro: ${esc(hz.type === 'minefield' ? TX('campo minado') : hz.name)}` });
       }
+      for (const p of m.cerradas || []) byKind.cerrada.push({ kind: 'cerrada', p, tooltip: TX('<b>Zona cerrada por la UNTAR</b><br>Si te metes, los soldados pasan a ser hostiles y puede caer mortero.') });
       for (const w of m.stationary || []) byKind.stationary.push({ kind: 'stationary', p: w.pos, tooltip: esc(w.name) });
       for (const b of m.btr || []) byKind.btr.push({ kind: 'btr', p: b.pos, tooltip: TX`<b>Parada del BTR</b>${b.name && !b.name.includes('/') ? '<br>' + esc(b.name) : ''}` });
     }
@@ -1487,12 +1488,13 @@ window.TT = window.TT || {};
 
   // Salidas y tránsitos: foto de referencia del punto (tablas de extracción de la wiki, js/salidas.js).
   // lever (js/palancas.js): la salida hay que activarla antes en otro lugar.
-  function exitPopup(title, name, ph, scav, lever) {
+  function exitPopup(title, name, ph, scav, lever, nota) {
     const el = document.createElement('div');
     const imgs = (ph && ph.img) || [];
     el.innerHTML = `${imgs.length ? TX`<div class="img-load pp-ref-wrap pp-car"><img class="pp-ref" alt="" referrerpolicy="no-referrer" title="Clic para ampliar">
         ${imgs.length > 1 ? TX('<button class="car-btn car-prev" title="Foto anterior">‹</button><button class="car-btn car-next" title="Foto siguiente">›</button><div class="pp-ref-note"></div>') : ''}</div>` : ''}
       <div class="pp-task">${esc(name)}</div><div class="pp-trader">${esc(title)}</div>
+      ${nota ? `<div class="pp-nota">${esc(nota)}</div>` : ''}
       ${lever ? TX`<div class="pp-lever">🔒 Hay que activarla: ${lever.steps.map((x) => esc(x.es)).join(' → ')} → ${esc(lever.end)}.<br><b>Clic en la salida para ver dónde.</b></div>` : ''}
       ${imgs.length
         ? TX`<div class="muted small">Foto: <a href="https://escapefromtarkov.fandom.com/wiki/${encodeURIComponent(ph.page)}#${encodeURIComponent(ph.anchor || 'Extractions')}" target="_blank" rel="noopener">wiki</a> (${esc(ph.wiki)})</div>`
@@ -3465,7 +3467,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 146;
+  const WEB_VERSION = 147;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 

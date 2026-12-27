@@ -9,7 +9,7 @@ TT.extraquests = (() => {
   const WIKI = 'https://escapefromtarkov.fandom.com/wiki/';
   // t: tipo de objetivo (define el ícono) · at: [[mapa, [x, y, z]], …] (y null = planta principal)
   const Q = [
-    // Temporada 2: UNTAR Control. Nombres en español de traducción propia; sin puntos en el mapa hasta que haya guía.
+    // Temporada 2: UNTAR Control. Nombres en español de traducción propia; los puntos salen de las escenas del juego.
     {
       en: 'Peace Begins with Me', es: 'La Paz Empieza Conmigo', trader: 'peacekeeper', temporada: 2, exp: 8000,
       obj: [
@@ -20,10 +20,10 @@ TT.extraquests = (() => {
     {
       en: 'Lay the Cable', es: 'Tender el Cable', trader: 'peacekeeper', temporada: 2, prev: ['Peace Begins with Me'], exp: 13000,
       obj: [
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en las mesas junto al camión Ural del tránsito a Customs, en Interchange', maps: ['interchange'] },
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en el almacén del campamento de la UNTAR al sur del centro comercial ULTRA, en Interchange', maps: ['interchange'] },
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la salida del puesto de control de la ONU, en Customs', maps: ['customs'] },
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la caseta del puesto de observación de la UNTAR, sobre la gasolinera nueva, en Customs', maps: ['customs'] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en las mesas junto al camión Ural del tránsito a Customs, en Interchange', at: [['interchange', [289.8, 22.5, 413.6]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en el almacén del campamento de la UNTAR al sur del centro comercial ULTRA, en Interchange', at: [['interchange', [-139.98, 22.8, 244.9]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la salida del puesto de control de la ONU, en Customs', at: [['customs', [-308.34, 0.71, -70.18]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la caseta del puesto de observación de la UNTAR, sobre la gasolinera nueva, en Customs', at: [['customs', [502.04, 16.27, 92.14]]] },
         { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
       ],
     },
@@ -34,6 +34,70 @@ TT.extraquests = (() => {
         { t: 'giveQuestItem', es: 'Entrega los informes' },
         { t: 'shoot', es: 'Elimina a 10 objetivos cualquiera en Woods', n: 10, maps: ['woods'] },
         { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
+      ],
+    },
+    // Búnker End of the Line (parche 1.4.0.0), en todos los modos. Nombres en español de traducción propia.
+    {
+      en: 'The Guiding Hand - Failed Retreat', es: 'La Mano que Guía - Retirada Fallida', trader: 'jaeger', map: 'reserve', allModes: true, ll: { jaeger: 2 }, exp: 28000,
+      obj: [
+        { t: 'visit', es: 'Investiga la zona del tránsito a Woods en Reserve', at: [['reserve', [214.5, -5.6, -202.5]]] },
+        { t: 'visit', es: 'Investiga el primer barracón de guardia en Reserve', at: [['reserve', [158.05, -5.46, -235.64]]] },
+        { t: 'visit', es: 'Investiga el segundo barracón de guardia en Reserve', at: [['reserve', [192.86, -5.46, -217.3]]] },
+      ],
+    },
+    {
+      en: 'The Guiding Hand - Trails', es: 'La Mano que Guía - Rastros', trader: 'jaeger', allModes: true, prev: ['The Guiding Hand - Failed Retreat'], exp: 28000,
+      obj: [
+        { t: 'findQuestItem', es: 'Encuentra la nota en el tránsito a Shoreline, en Lighthouse (sobre un cuerpo)', at: [['lighthouse', [-338.35, 17.54, -165.53]]] },
+        { t: 'findQuestItem', es: 'Encuentra la nota en el tránsito a Lighthouse, en Woods (sobre un cuerpo)', at: [['woods', [496.04, -16.73, 348.29]]] },
+        { t: 'findQuestItem', es: 'Encuentra la nota en el tránsito a Reserve, en Customs (sobre un cuerpo)', at: [['customs', [650.64, 1.59, 124.94]]] },
+      ],
+    },
+    {
+      en: "The Guiding Hand - In Beast's Skin", es: 'La Mano que Guía - En la Piel de la Bestia', trader: 'jaeger', allModes: true, prev: ['The Guiding Hand - Trails'], exp: 0,
+      obj: [{ t: 'other', es: 'Completa las tres pruebas: La Marca, Los Ciegos y Señor de la Oscuridad' }],
+    },
+    {
+      en: 'The Guiding Hand - The Mark', es: 'La Mano que Guía - La Marca', trader: 'jaeger', allModes: true, prev: ['The Guiding Hand - Trails'], exp: 28000,
+      obj: [
+        { t: 'plantItem', es: "Esconde un cuchillo del asesino (Killer's knife) en los sacos de arena junto a la salida Mountain Pass en Lighthouse", at: [['lighthouse', [-169.47, 31.27, -68.94]]] },
+        { t: 'plantItem', es: "Esconde un cuchillo del asesino (Killer's knife) en la caja roja de arena junto a la salida Cliff Descent en Reserve", at: [['reserve', [-2.3, 19.15, 199.6]]] },
+        { t: 'plantItem', es: "Esconde un cuchillo del asesino (Killer's knife) en el abeto junto a la salida Climber's Trail en Shoreline", at: [['shoreline', [-177.1, -10.17, -367.06]]] },
+      ],
+    },
+    {
+      en: 'The Guiding Hand - Blind Ones', es: 'La Mano que Guía - Los Ciegos', trader: 'jaeger', allModes: true, prev: ['The Guiding Hand - Trails'], exp: 28000,
+      obj: [{ t: 'shoot', es: 'Elimina a 2 operadores PMC sin morir en Woods, Lighthouse o Reserve', n: 2, maps: ['woods', 'lighthouse', 'reserve'] }],
+    },
+    {
+      en: 'The Guiding Hand - Master of The Dark', es: 'La Mano que Guía - Señor de la Oscuridad', trader: 'jaeger', allModes: true, prev: ['The Guiding Hand - Trails'], exp: 28000,
+      obj: [
+        { t: 'shoot', es: 'Elimina a 3 objetivos cualquiera entre las 22:00 y las 06:00 en Woods', n: 3, maps: ['woods'] },
+        { t: 'shoot', es: 'Elimina a 3 objetivos cualquiera entre las 22:00 y las 06:00 en Interchange', n: 3, maps: ['interchange'] },
+        { t: 'shoot', es: 'Elimina a 3 objetivos cualquiera entre las 22:00 y las 06:00 en Lighthouse', n: 3, maps: ['lighthouse'] },
+        { t: 'shoot', es: 'Elimina a 3 objetivos cualquiera entre las 22:00 y las 06:00 en Customs', n: 3, maps: ['customs'] },
+      ],
+    },
+    {
+      en: 'The Guiding Hand - Invitation', es: 'La Mano que Guía - Invitación', trader: 'jaeger', allModes: true, prev: ["The Guiding Hand - In Beast's Skin"], exp: 65000,
+      obj: [
+        { t: 'extract', es: 'Usa el tránsito de Woods a End of the Line', at: [['woods', [-268.23, 7.99, -411.44]], ['woods', [-156.91, 52.81, -271.65]]] },
+        { t: 'visit', es: 'Sigue los símbolos en End of the Line hasta el cuarto pequeño bajo la sala de control de la estación', at: [['end-of-the-line', [88.5, -20.58, 6.35]]] },
+        { t: 'findQuestItem', es: 'Encuentra el último mensaje en End of the Line: en ese mismo cuarto, sobre un palé', at: [['end-of-the-line', [89.27, -21.67, 8.43]]] },
+        { t: 'visit', opt: true, es: 'Investiga el lugar de los prisioneros en End of the Line', at: [['end-of-the-line', [15.81, 11.02, 23.5]]] },
+        { t: 'visit', opt: true, es: 'Investiga la sala de Povodyr en End of the Line', at: [['end-of-the-line', [21.4, 18.88, -10.15]]] },
+        { t: 'findQuestItem', es: 'Localiza y obtén el informe de Rostekhnadzor en End of the Line: sala de control de la estación, bajo una mesa volcada', at: [['end-of-the-line', [58.26, -12.28, -2.55]]] },
+        { t: 'findQuestItem', opt: true, es: 'Localiza y obtén el mapa del túnel que permite entrar directo al búnker', maps: ['end-of-the-line'] },
+        { t: 'giveQuestItem', es: 'Entrega el informe' },
+        { t: 'findQuestItem', es: 'Localiza y obtén los datos internos de TerraGroup en End of the Line: sala de control de la estación', at: [['end-of-the-line', [61.93, -11.02, -2.39]]] },
+        { t: 'giveQuestItem', es: 'Entrega los datos' },
+      ],
+    },
+    {
+      en: 'Junction Station', es: 'Estación de Empalme', trader: 'ragman', map: 'end-of-the-line', allModes: true, prev: ['The Guiding Hand - Invitation'], exp: 28000,
+      obj: [
+        { t: 'findItem', es: 'Encuentra en incursión las facturas del centro logístico NODE-3, en End of the Line: abajo, sobre una locomotora junto a la escalera que sube al laboratorio', maps: ['end-of-the-line'] },
+        { t: 'giveItem', es: 'Entrega las facturas encontradas' },
       ],
     },
     // Temporada 1: KORD BREACH (terminó el 07-12-2026): sin «temporada» ni «allModes». Ya no se muestran.
@@ -412,6 +476,14 @@ TT.extraquests = (() => {
 
   // Texto en inglés de cada objetivo (de la wiki, en el mismo orden): sirve para elegir su foto de la guía.
   const EN = {
+    'The Guiding Hand - Failed Retreat': ['Investigate the Woods transit area on Reserve', 'Investigate the first guard barracks on Reserve', 'Investigate the second guard barracks on Reserve'],
+    'The Guiding Hand - Trails': ['Find the note at the transit to Shoreline on Lighthouse (on a body)', 'Find the note at the transit to Lighthouse on Woods (on a body)', 'Find the note at the transit to Reserve on Customs (on a body)'],
+    "The Guiding Hand - In Beast's Skin": ['Complete all three trials: The Mark, Blind Ones and Master of The Dark'],
+    'The Guiding Hand - The Mark': ["Stash a Killer's knife at the sandbags near the Mountain Pass exit on Lighthouse", "Stash a Killer's knife at the red sand container near the Cliff Descent exit on Reserve", "Stash a Killer's knife at the spruce tree next to the Climber's Trail exit on Shoreline"],
+    'The Guiding Hand - Blind Ones': ['Eliminate 2 PMC operatives without dying on Woods, Lighthouse, or Reserve'],
+    'The Guiding Hand - Master of The Dark': ['Eliminate 3 any target during 22:00 to 06:00 on Woods', 'Eliminate 3 any target during 22:00 to 06:00 on Interchange', 'Eliminate 3 any target during 22:00 to 06:00 on Lighthouse', 'Eliminate 3 any target during 22:00 to 06:00 on Customs'],
+    'The Guiding Hand - Invitation': ['Use the transit from Woods to End of the Line', 'Follow the symbols on End of the Line to the small room under the station control room', 'Find the last message on End of the Line: in that same room, on a pallet', 'Investigate the place where the prisoners were held on End of the Line', "Investigate Povodyr's room on End of the Line", 'Locate and obtain the Rostekhnadzor report on End of the Line: station control room, under a flipped table', 'Locate and obtain the tunnel map that gives direct access to the bunker', 'Hand over the report', 'Locate and obtain the internal TerraGroup data on End of the Line: station control room', 'Hand over the data'],
+    'Junction Station': ['Find in raid the NODE-3 logistics hub invoices on End of the Line: at the bottom, on a locomotive next to the stairs up to the laboratory', 'Hand over the invoices'],
     'Peace Begins with Me': ['Eliminate 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse', 'Do not attack UNTAR officers'],
     'Lay the Cable': ['Stash any Electronics or Energy Elements item at the tables near the Ural truck at the Customs transit on Interchange', 'Stash any Electronics or Energy Elements item in the storage area of the UNTAR camp south of ULTRA mall on Interchange', 'Stash any Electronics or Energy Elements item at the UN Checkpoint extract on Customs', 'Stash any Electronics or Energy Elements item in the shack at the UNTAR observation post above new gas station on Customs', 'Do not attack UNTAR officers'],
     'Rerouting...': ["Locate and obtain the UNTAR mobile unit's intelligence reports on Woods", 'Hand over the item', 'Eliminate any 10 targets on Woods', 'Do not attack UNTAR officers'],

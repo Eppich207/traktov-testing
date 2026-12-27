@@ -16,7 +16,7 @@ TT.pvp = (() => {
     'ground-zero': [['TerraGroup', -28, 10, 58, 2], ['Tarbank', 50, 152, 38, 1], ['Fusion', 122, 145, 36, 1], ['Capital Insight', 110, 281, 34, 1]],
     'the-lab': [['Test Room', -131, -355, 21, 2], ['Main Working Area', -174, -338, 22, 2], ['Security Barracks', -258, -321, 17, 1]],
   };
-  const CHICOS = { factory: 14, 'the-lab': 14, 'the-labyrinth': 10, icebreaker: 10 };   // radio de una zona propia en mapas bajo techo
+  const CHICOS = { factory: 14, 'the-lab': 14, 'the-labyrinth': 10, icebreaker: 10, 'end-of-the-line': 14 };   // radio de una zona propia en mapas bajo techo
   const guarda = (k) => { const s = (TT.settings[k] = TT.settings[k] || {}); return s; };
   const fuera = (key) => guarda('pvpFuera')[key] || [];
   const mias = (key) => guarda('pvpMias')[key] || [];

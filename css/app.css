@@ -361,7 +361,7 @@ body.map-only-floor .leaflet-marker-pane .off-floor { display: none !important; 
 .pp-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
 .pp-icon { width: 34px; height: 34px; border-radius: 4px; background: #22272d; }
 .pp-obj { display: flex; gap: 6px; align-items: flex-start; }
-.leaflet-tooltip { font-size: 12px; max-width: 260px; white-space: normal; }
+.leaflet-tooltip { font-size: 12px; width: max-content; max-width: 260px; white-space: normal; }
 
 /* Misiones: listado */
 .view-toggle { margin-left: auto; }
@@ -1257,3 +1257,4 @@ body.estirando-o, body.estirando-e { cursor: ew-resize !important; } body.estira
 .aviso-temporada.hidden, body.remote .aviso-temporada { display: none; }
 body:has(#aviso-temporada:not(.hidden)):not(.remote) { display: flex; flex-direction: column; }
 body:has(#aviso-temporada:not(.hidden)):not(.remote) main { flex: 1; min-height: 0; height: auto; }
+.pp-nota { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #4f93d8; background: rgba(79,147,216,0.12); font-size: 12px; line-height: 1.35; }

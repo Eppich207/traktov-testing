@@ -6,7 +6,7 @@ TT.data = (() => {
   const BASE = 'https://json.tarkov.dev/';
   const MAP_CONFIG_URL = 'https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json';
   const LANG = TX.lang; // en español, los nombres en inglés quedan de respaldo
-  const VERSION = 15;
+  const VERSION = 18;
   const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
   // Orden habitual de los comerciantes en el juego.
@@ -181,11 +181,14 @@ TT.data = (() => {
       if (/\b(key|keycard)\b/i.test(n)) return 'key';
       return 'loot';
     };
-    const mobName = (mob) => mapsRaw.t((mapsRaw.data.mobs[mob] || {}).name || mob);
+    // Soldados y jefe del parche 1.4.0.0: tarkov.dev todavía no trae su nombre.
+    const MOBS = { untarPatrolman: TX('Patrulla de la UNTAR'), untarSecurity: TX('Guardia de la UNTAR'), untarSniper: TX('Francotirador de la UNTAR'), untarQRF: TX('Reacción rápida de la UNTAR'), bossPovadyr: 'Povodyr' };
+    const mobName = (mob) => { const n = mapsRaw.t((mapsRaw.data.mobs[mob] || {}).name || mob); return n === mob && MOBS[mob] ? MOBS[mob] : n; };
     // Tipo de enemigo según el "mob" del juego.
     const npcCat = (mob) => {
       if (/sectant/i.test(mob)) return 'cultist';
       if (/blackdiv/i.test(mob)) return 'blackdiv';
+      if (/^untar/i.test(mob)) return 'untar';
       if (/exusec/i.test(mob)) return 'rogue';
       if (/pmcbot/i.test(mob)) return 'raider';
       if (/^boss/i.test(mob)) return 'boss';
@@ -286,6 +289,24 @@ TT.data = (() => {
         mapConfigs.push(Object.assign({ group: group.normalizedName }, m));
       }
     }
+
+    // End of the Line (parche 1.4.0.0): tarkov.dev trae sus salidas y apariciones, pero no la configuración del mapa.
+    if (!mapConfigs.some((c) => c.key === 'end-of-the-line') && Object.values(maps).some((m) => m.normalizedName === 'end-of-the-line')) mapConfigs.push({
+      group: 'end-of-the-line', key: 'end-of-the-line', projection: 'interactive', tileSize: 256, minZoom: 1, maxZoom: 6, transform: [0.62, 128, 0.62, 128], coordinateRotation: 180, bounds: [[128, -120], [-205, 240]],
+      labels: [{ position: [-20, -25], text: 'Train Station', bottom: -28, top: -18.3, size: 110 },
+        { position: [-8, 175], text: 'Cargo Hall', bottom: -28, top: -18.3, size: 110 },
+        { position: [-64, 3], text: 'Freight Elevator', bottom: -28, top: -18.3, size: 80 },
+        { position: [57, -3], text: 'Control Room', bottom: -13, top: -9, size: 80 },
+        { position: [17, -9], text: 'Reactor Hall', bottom: 4, top: 7.5, size: 70 },
+        { position: [20, 12], text: 'Security Room', bottom: 5, top: 7.5, size: 70 },
+        { position: [9, 33], text: 'Laboratory Hall', bottom: 5, top: 7.5, size: 70 },
+        { position: [-11, 51], text: 'Open Space', bottom: 5, top: 7.5, size: 70 },
+        { position: [46, 58], text: 'Meeting Room', bottom: 5, top: 7.5, size: 70 },
+        { position: [-44, 56], text: 'Experiment Zone', bottom: 5, top: 7.5, size: 70 },
+        { position: [19, 17], text: 'Living Quarters', bottom: 9.5, top: 11.9, size: 80 },
+        { position: [18, 6], text: 'Medical Floor', bottom: 17.2, top: 19.8, size: 80 },
+        { position: [13, 8], text: 'Upper Floor', bottom: 25.5, top: 28, size: 80 }],
+    });
 
     return { version: VERSION, time: Date.now(), mode, tasks, traders, maps, hideout, items, mapConfigs, lootIds, catalog };
   }

@@ -19,6 +19,67 @@ TT.aldia = (() => {
     'lighthouse': [{ key: 'lh_vex_base_militar', name: TX('Carretera a la Base Militar (V-Ex)'), faction: 'pmc', pos: [-314, 16, -787] }],
   };
 
+  // Salidas que el parche 1.4.0.0 agregó solo para la temporada 2 (notas del parche, 26-12-2026). tarkov.dev las trae en
+  // todos los modos. de: la salida normal que está en ese mismo punto; euros: precio del auto por persona.
+  const DE_TEMPORADA = {
+    'ground-zero': { Sandbox_VExit_UN: { de: 'Sandbox_VExit', euros: 100 }, ex_groundzero_pmc_underground_vent: {} },
+    'ground-zero-21': { Sandbox_VExit_UN: { de: 'Sandbox_VExit', euros: 100 }, ex_groundzero_pmc_underground_vent: {} },
+    'customs': { ex_customs_pmc_auto_UN: { de: 'ex_customs_pmc_auto', euros: 150 } },
+    'woods': { 'South V-Ex_UN': { de: 'South V-Ex', euros: 150 }, 'un-sec_vent': { de: 'un-sec' }, woods_swimmer_exit: {} },
+    'lighthouse': { 'V-Ex_light_UN': { de: 'lh_vex_base_militar', euros: true }, Shorl_free_vent: { de: 'Shorl_free' } },
+    'shoreline': { 'Shorl_V-Ex_UN': { de: 'Shorl_V-Ex', euros: 200 } },
+    'interchange': { ex_interchange_pmc_auto_UN: { de: 'ex_interchange_pmc_auto', euros: 150 }, ex_interchange_scav_powerstation: {}, ex_interchange_pmc_southwest: {}, ex_interchange_pmc_north_vent: {} },
+    'streets-of-tarkov': { E7_car_UN: { de: 'E7_car', euros: 200 }, E2_vent: { de: 'E2' } },
+  };
+  // Tránsitos nuevos que llegan sin nombre.
+  const TRANSITOS = { tr_woods_eol_01_DESC: 'Transitar a End of the Line', tr_woods_eol_02_DESC: 'Transitar a End of the Line', tr_eol_woods_DESC: 'Transitar a Woods' };
+
+  // Qué pide cada salida en la temporada 2 (guía de outputlag.com del 26-12-2026, hecha con las listas de salidas del juego;
+  // las «vent» son todas sin mochila). «?» = la guía no está segura. La que no está aquí no tiene condición conocida.
+  const PIDE = {
+    gps: TX('lleva 1 navegador GPS'), solo: TX('solo si juegas sin escuadrón'), mochila: TX('sin mochila'), un: TX('no ser enemigo de la UNTAR'), tarde: TX('abre más tarde en la incursión'),
+    m10: TX('abre a los 10 minutos'), m15: TX('abre a los 15 minutos'), luz: TX('con la electricidad encendida'), llave: TX('con la llave ZB-1013'), puerta: TX('cierra la puerta al entrar'),
+    res: TX('Resistencia nivel 5'), int: TX('Intelecto nivel 7'), nose: TX('condiciones todavía sin confirmar'),
+  };
+  const gz = { ex_groundzero_pmc_underground_vent: ['mochila', 'solo?'], Nakatani_stairs_free_exit: ['res'], Unity_free_exit: ['m15'], Sandbox_VExit: ['un'] };
+  const CONDICIONES = {
+    'ground-zero': gz, 'ground-zero-21': gz,
+    'customs': { ex_customs_pmc_trailerpark: ['gps'], ex_customs_pmc_zb1011: ['tarde?'], ex_customs_pmc_zb1013: ['luz', 'llave?'], ex_customs_pmc_rail_milbase: ['solo', 'm10'], ex_customs_pmc_crossroads: ['un'], ex_customs_pmc_auto: ['un'] },
+    'woods': { Outskirts: ['gps'], 'UN Roadblock': ['un'], 'South V-Ex': ['un'], 'ZB-016': ['tarde'], 'RUAF Gate': ['solo?', 'tarde'], woods_swimmer_exit: ['nose'], 'un-sec': ['mochila?'] },
+    'interchange': { ex_interchange_pmc_north_vent: ['solo', 'mochila'], ex_interchange_pmc_railway: ['m15'], ex_interchange_pmc_saferoom: ['puerta'], ex_interchange_pmc_emercom: ['un'], ex_interchange_pmc_auto: ['un'], ex_interchange_pmc_southwest: ['nose'], ex_interchange_scav_powerstation: ['nose'] },
+    'shoreline': { Tunnel: ['int'], Road_at_railbridge: ['solo?', 'm10'], 'Pier Boat': ['tarde'], 'Road to Customs': ['un'], 'Shorl_V-Ex': ['un'] },
+    'streets-of-tarkov': { E2: ['mochila'], E1: ['tarde'], E4: ['tarde'], E7: ['un'], E7_car: ['un'] },
+    'lighthouse': { Shorl_free: ['mochila'], Coastal_South_Road: ['tarde'], Nothern_Checkpoint: ['un'], lh_vex_base_militar: ['un'] },
+  };
+  // Lugares que la UNTAR tiene cerrados en la temporada 2 (zonas «un_zone_hostile» de las escenas del juego, 1.4.0.0).
+  const CERRADAS = {
+    'streets-of-tarkov': [[-51, 2.7, 455], [-123, 10.0, 72], [-149, 5.1, 255], [-211, 4.7, 297], [204, 2.5, 112], [275, 8.5, 379], [136, 3.6, -56], [145, 8.2, 453]],
+    'ground-zero': [[103, 12.8, 51], [53, 30.9, 142]],
+    'customs': [[192, 3.1, 173], [581, 0.8, 4], [80, 4.7, -159], [269, 13.2, -69], [238, -0.1, 161]],
+    'interchange': [[68, 36.6, 38], [60, 36.6, -142], [-15, 27.0, -33], [69, 21.4, -259], [-56, 21.5, -292], [142, 24.1, 270]],
+    'lighthouse': [[-162, 5.7, 419], [-57, 6.4, 353]],
+    'shoreline': [[-238, 1.1, -146], [-264, 1.4, -144], [-155, -15.2, -295]],
+    'woods': [[-171, -3.3, 311], [112, 14.0, -826]],
+  };
+
+  function salidasDeTemporada(D, quitadas) {
+    for (const [m, suyas] of quitadas) {
+      const reglas = DE_TEMPORADA[m.normalizedName], pide = CONDICIONES[m.normalizedName] || {};
+      const costo = new Map();
+      for (const e of suyas) {
+        const r = reglas[e.key], base = r.de && m.extracts.find((x) => x.key === r.de);
+        if (base && base.name !== e.name) base.name += ` · ${e.name}`;      // mismo punto: un solo ícono con los dos nombres
+        if (!base) m.extracts.push(e);
+        if (r.euros) costo.set(base || e, r.euros === true ? TX('se paga en euros') : TX`${r.euros} euros por persona`);
+      }
+      for (const e of m.extracts) {
+        const q = [...(pide[e.key] || []).map((k) => (k.endsWith('?') ? TX`${PIDE[k.slice(0, -1)]} (por confirmar)` : PIDE[k])), costo.get(e)].filter(Boolean);
+        if (q.length) e.nota = TX`Temporada 2: ${q.join(' · ')}. Confírmalo en la lista de salidas del juego.`;
+      }
+      m.cerradas = CERRADAS[m.normalizedName] || (m.normalizedName === 'ground-zero-21' ? CERRADAS['ground-zero'] : []);
+    }
+  }
+
   // Objetivos sin ubicación o en inglés, por su identificador. es: texto; at: [mapa, [x, y, z]].
   const OBJETIVOS = {
     '6a763e19bd8de85aeadb9ae9': { es: 'Extrae de Lighthouse por el Tren Blindado llevando puesto un chaleco Kirasa-N o NFM THOR CRV', at: ['lighthouse', [6.27, 13.34, -869.48]] },
@@ -41,15 +102,34 @@ TT.aldia = (() => {
 
   function apply(D) {
     const mapa = (key) => Object.values(D.maps).filter((m) => m.normalizedName === key);
+    for (const m of mapa('end-of-the-line')) { if (/ Name$/.test(m.name)) m.name = 'End of the Line'; }
+    const quitadas = [];
+    for (const [key, reglas] of Object.entries(DE_TEMPORADA)) for (const m of mapa(key)) {
+      quitadas.push([m, m.extracts.filter((e) => reglas[e.key])]);
+      m.extracts = m.extracts.filter((e) => !reglas[e.key]);
+    }
+    for (const m of Object.values(D.maps)) for (const t of m.transits || []) if (TRANSITOS[t.key]) t.name = TX(TRANSITOS[t.key]);
     for (const [key, malas] of Object.entries(RETIRADAS)) for (const m of mapa(key)) m.extracts = m.extracts.filter((e) => !malas.includes(e.key));
     for (const [key, L] of Object.entries(NUEVAS)) {
       // Si tarkov.dev ya trae una salida a menos de 60 m, se usa la suya.
       for (const m of mapa(key)) for (const s of L) if (!m.extracts.some((e) => Math.hypot(e.pos[0] - s.pos[0], e.pos[2] - s.pos[2]) < 60)) m.extracts.push(Object.assign({}, s));
     }
+    if (D.mode === 'pvp-season' && TT.temporada.n === 2) {
+      // Ground Zero 21+ llega sin las salidas de temporada: es el mismo lugar, se toman las de Ground Zero.
+      const base = quitadas.find(([m]) => m.normalizedName === 'ground-zero');
+      for (const q of quitadas) if (base && q[0].normalizedName === 'ground-zero-21' && !q[1].length) q[1] = base[1].map((e) => Object.assign({}, e));
+      salidasDeTemporada(D, quitadas);
+    }
     const comienzos = [];
     for (const t of Object.values(D.tasks)) {
       for (const o of t.objectives) {
         if (!TX.en && o.desc === o.descEn && TEXTOS[o.desc]) o.desc = TEXTOS[o.desc];
+        // «Localiza la extracción secreta en X»: tarkov.dev le pone además las salidas secretas de mapas que no son X.
+        const secreta = /^Locate the secret exfil on (.+)$/.exec(o.descEn || '');
+        if (secreta) {
+          const suyos = Object.values(D.maps).filter((m) => m.normalizedName === secreta[1].toLowerCase().replace(/ /g, '-')).map((m) => m.id);
+          if (suyos.length) { o.maps = (o.maps || []).filter((id) => suyos.includes(id)); o.zones = (o.zones || []).filter((z) => suyos.includes(z.map)); }
+        }
         const c = OBJETIVOS[o.id];
         if (!c) continue;
         if (!TX.en && o.desc === o.descEn) o.desc = c.es;
