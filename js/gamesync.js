@@ -89,6 +89,7 @@ TT.sync = (() => {
     const taskId = String(msg.templateId || '').split(' ')[0];
     const task = TT.D.tasks[taskId];
     if (!task) return false;
+    if (msg.dt && msg.dt < TT.desde()) return false; // de una temporada anterior o de antes de empezar de cero
     const key = msg._id || `${taskId}-${msg.type}-${msg.dt}`;
     if (TT.progress.appliedEvents.includes(key)) return false;
     TT.progress.appliedEvents.push(key);

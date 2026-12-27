@@ -137,7 +137,7 @@ function costos(modo, peligros) {
     const c0 = p.x - N.x0, r0 = p.z - N.z0, R = p.r;
     for (let r = Math.max(0, Math.floor(r0 - R)); r < Math.min(N.eh, r0 + R); r++) for (let c = Math.max(0, Math.floor(c0 - R)); c < Math.min(N.ew, c0 + R); c++) {
       const q = 1 - Math.hypot(r - r0, c - c0) / R;
-      if (q > 0) { const i = r * N.ew + c; pel[i] = Math.max(pel[i], q * p.peso); }
+      if (q > 0) { const i = r * N.ew + c; pel[i] = Math.max(pel[i], (0.6 + 0.4 * q) * p.peso); }
     }
   }
   for (let k = 0; k < N.n; k++) {
@@ -214,8 +214,8 @@ function calcular({ inicio, destinos, salida, modo, peligros }) {
   for (let i = 1; i < pts.length; i++) if (celdas[i] < 0) fuera.push(i - 1); else uso.push(i);
   const m = uso.length, D = [], A = [];
   const metas = uso.map((i) => celdas[i]), iSal = salida && celdas[pts.length - 1] >= 0 ? m - 1 : -1;
-  const llave = modo + '|' + metas.slice(1).join();
-  if (guardado.llave !== llave) guardado = { llave, K: guardado.llave.startsWith(modo + '|') ? guardado.K : costos(modo, peligros), filas: new Map() };
+  const clase = modo + JSON.stringify(peligros || []) + '|', llave = clase + metas.slice(1).join();
+  if (guardado.llave !== llave) guardado = { llave, K: guardado.llave.startsWith(clase) ? guardado.K : costos(modo, peligros), filas: new Map() };
   const K = guardado.K, hacia = metas.slice(1);
   // El mismo árbol sirve para todos los destinos que salen de ese punto; se guarda solo el camino.
   for (let i = 0; i < m; i++) {

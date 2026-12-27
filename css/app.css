@@ -1237,3 +1237,23 @@ body.estirando-o, body.estirando-e { cursor: ew-resize !important; } body.estira
 #s-app-status .st-mal { color: #ffc61a; }
 .nota-carpeta { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #ffc61a; border-radius: 4px; background: rgba(255, 198, 26, 0.09); font-size: 13px; white-space: pre-line; }
 .nota-carpeta.hidden { display: none; }
+
+/* Zonas de PvP */
+.pvp-rot { pointer-events: none; }
+.pvp-rot span { position: absolute; transform: translate(-50%, -50%); padding: 0 5px; border-radius: 3px; background: #a3150d; color: #fff; font: 700 10px/13px var(--font, inherit); white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+.pvp-rot span.medio { background: rgba(20,10,10,0.72); color: #ff8a82; }
+.lg-pvp { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 8px 6px; }
+.lg-pvp p { margin: 2px 0 0; flex-basis: 100%; }
+.pvp-z { display: inline-flex; border: 1px dashed #ff3b30; border-radius: 4px; background: rgba(255,42,31,0.12); }
+.pvp-z.alta { border-style: solid; background: rgba(255,42,31,0.26); }
+.pvp-z.off { border-color: var(--line); background: none; }
+.pvp-z button { border: 0; background: none; color: inherit; font-size: 12px; padding: 3px 7px; cursor: pointer; }
+.pvp-z.off button:first-child { color: var(--muted); text-decoration: line-through; }
+.pvp-z button + button { padding-left: 0; }
+.rt-pvp { margin: 4px 0; padding: 4px 8px; border-left: 3px solid #ee5340; background: rgba(238,83,64,0.14); font-size: 12.5px; }
+.rt-pvp.libre { border-color: #35c77f; background: rgba(53,199,127,0.12); }
+/* Aviso de temporada nueva, bajo la barra de arriba */
+.aviso-temporada { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 16px; background: #2b2140; color: #e6d8fb; border-bottom: 1px solid #4a3a6a; }
+.aviso-temporada.hidden, body.remote .aviso-temporada { display: none; }
+body:has(#aviso-temporada:not(.hidden)):not(.remote) { display: flex; flex-direction: column; }
+body:has(#aviso-temporada:not(.hidden)):not(.remote) main { flex: 1; min-height: 0; height: auto; }

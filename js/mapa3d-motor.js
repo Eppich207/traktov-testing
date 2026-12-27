@@ -134,6 +134,7 @@ export function abrirMotor(mapa, ancho, alto, avisos) {
   function suelo(x, z) {
     if (!D) return 0;
     for (const t of D.terreno) {
+      if (!t.h) continue;                                // todavía cargando
       const d = t.size / (t.n - 1), u = (-x - t.x0) / d, v = (z - t.z0) / d;
       if (u < 0 || v < 0 || u > t.n - 1 || v > t.n - 1) continue;
       const i = Math.min(t.n - 2, Math.floor(u)), j = Math.min(t.n - 2, Math.floor(v)), fx = u - i, fy = v - j, h = t.h, n = t.n;
@@ -517,7 +518,9 @@ export function abrirMotor(mapa, ancho, alto, avisos) {
   }
 
   // ---------------------------------------------------------------- rutas
-  let nRuta = 0, espera = null;
+  let nRuta = 0, espera = null, calientes = [];
+  // Dentro de una zona de PvP la línea nunca sale verde, aunque el tramo esté a cubierto.
+  const calor = (x, z, e) => calientes.reduce((m, q) => (Math.hypot(-x - q.x, z - q.z) < q.r ? Math.max(m, q.nivel > 1 ? 0.35 : 0.22) : m), e);
   const grupo = new THREE.Group(); scene.add(grupo);
   const VERDE = new THREE.Color('#35c77f'), AMAR = new THREE.Color('#f0c23c'), ROJO = new THREE.Color('#ee5340');
   const colorExp = (e) => (e < 0.2 ? VERDE.clone().lerp(AMAR, e / 0.2) : AMAR.clone().lerp(ROJO, Math.min(1, (e - 0.2) / 0.15)));
@@ -539,7 +542,7 @@ export function abrirMotor(mapa, ancho, alto, avisos) {
       const a = Math.max(0, i - 1) * 4, b = Math.min(n - 1, i + 1) * 4, k = i * 4;
       let dx = xyz[b] - xyz[a], dz = xyz[b + 2] - xyz[a + 2];
       const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      const x = xyz[k], z = xyz[k + 2], y = xyz[k + 1] + 0.35, c = colorExp(xyz[k + 3]);
+      const x = xyz[k], z = xyz[k + 2], y = xyz[k + 1] + 0.35, c = colorExp(calor(x, z, xyz[k + 3]));
       pos.push(x, y, z, x, y, z); lado.push(-dz, dx, dz, -dx); col.push(c.r, c.g, c.b, c.r, c.g, c.b);
       if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
     }
@@ -553,10 +556,11 @@ export function abrirMotor(mapa, ancho, alto, avisos) {
   }
   function borrarRuta() { nRuta++; if (espera) { espera(null); espera = null; } for (const o of grupo.children) { o.geometry.dispose(); o.material.dispose(); } grupo.clear(); dibujar(); }
   // Pide el camino (puntos del juego) y lo dibuja. Devuelve null si llegó otro pedido mientras tanto.
-  function rutear({ inicio, destinos, salida, modo }) {
+  function rutear({ inicio, destinos, salida, modo, zonas, evitar }) {
     const P = (p) => ({ x: -p[0], y: p[1] == null ? suelo(-p[0], p[2]) + 0.5 : p[1], z: p[2] });
     if (espera) espera(null);
-    rutas.postMessage({ id: ++nRuta, inicio: P(inicio), destinos: destinos.map(P), salida: salida ? P(salida) : null, modo, peligros: [] });
+    calientes = zonas || [];
+    rutas.postMessage({ id: ++nRuta, inicio: P(inicio), destinos: destinos.map(P), salida: salida ? P(salida) : null, modo, peligros: evitar ? calientes.map((z) => ({ x: -z.x, z: z.z, r: z.r + 4, peso: z.nivel > 1 ? 14 : 7 })) : [] });
     return new Promise((ok) => { espera = ok; });
   }
   rutas.onmessage = ({ data: r }) => {

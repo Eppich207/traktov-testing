@@ -67,7 +67,7 @@ TT.mapview = (() => {
     clearHighlight();
     // Si se cambia de mapa en medio de un acercamiento, Leaflet seguiría animando un mapa que ya no existe.
     if (map) { map.stop(); map._animatingZoom = false; map.remove(); }
-    map = null; baseLayer = null; currentFloor = ''; plano = null; ultimas = []; ultimoYo = null;
+    capaZonas = null; map = null; baseLayer = null; currentFloor = ''; plano = null; ultimas = []; ultimoYo = null;
   }
 
   // Icebreaker: la imagen de tarkov.dev no calza con su propia transformación (el barco dibujado
@@ -606,6 +606,19 @@ TT.mapview = (() => {
     if (f !== currentFloor) setFloor(f);
   }
 
+  // Zonas de PvP: círculo rojo (borde cortado si el riesgo es medio) con su rótulo en el borde de arriba.
+  let capaZonas = null;
+  function setZonas(L0) {
+    if (!map) return;
+    if (capaZonas) capaZonas.remove();
+    capaZonas = L.layerGroup().addTo(map);
+    for (const z of L0 || []) {
+      L.circle([z.z, z.x], { radius: z.r, color: '#ff3b30', weight: z.nivel > 1 ? 2 : 1.5, opacity: 0.9, dashArray: z.nivel > 1 ? null : '6 6', fillColor: '#ff2a1f', fillOpacity: z.nivel > 1 ? 0.2 : 0.11, interactive: false }).addTo(capaZonas);
+      const alto = [[z.z + z.r, z.x], [z.z - z.r, z.x], [z.z, z.x + z.r], [z.z, z.x - z.r]].reduce((a, b) => (map.project(b, 0).y < map.project(a, 0).y ? b : a));
+      L.marker(alto, { interactive: false, keyboard: false, zIndexOffset: -400, icon: L.divIcon({ className: 'pvp-rot', html: `<span class="${z.nivel > 1 ? '' : 'medio'}">PvP</span>`, iconSize: [0, 0] }) }).addTo(capaZonas);
+    }
+  }
+
   // Nombres de zonas del mapa (Dorms, Big Red…), sacados de la configuración de tarkov.dev.
   function setLabels(show) {
     if (!map) return;
@@ -684,7 +697,7 @@ TT.mapview = (() => {
       const mi = el && el.querySelector('.mi');
       if (mi) iconos.push([...caja(mi), el.classList.contains('off-floor') ? 0.5 : 1]); // los de otro piso estorban menos
     }
-    const pocos = modo === 'pocos', aire = pocos ? [56, 34] : [4, 0], puestos = [];
+    const pocos = modo === 'pocos', aire = pocos ? [56, 34] : [4, 0], puestos = [...map.getContainer().querySelectorAll('.pvp-rot span')].map(caja);
     const pisa = (a, b, x, y) => a[0] < b[2] + x && b[0] < a[2] + x && a[1] < b[3] + y && b[1] < a[3] + y;
     vistos.sort((a, b) => b.mk._lbSize - a.mk._lbSize);
     for (const v of vistos) {
@@ -746,5 +759,5 @@ TT.mapview = (() => {
   // Para ubicar puntos desde una captura del propio mapa: píxel del contenedor -> posición del juego.
   const pointToGame = (x, y) => (map ? gamePos(map.containerPointToLatLng([x, y])) : null);
 
-  return { show, setFloor, setMarkers, setLabels, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, fixConfig };
+  return { show, setFloor, setMarkers, setLabels, setZonas, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, fixConfig };
 })();

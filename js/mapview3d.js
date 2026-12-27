@@ -111,6 +111,7 @@ function screenOf(w) {
 function syncOverlay() {
   if (!container || !cfg || !real) return;
   const W = container.clientWidth, H = container.clientHeight, lejos = camera.position.distanceTo(controls.target), puestos = [];
+  for (const it of rotulosPvp) { const s = screenOf(it.w); if (s) puestos.push([s[0] - 15, s[1], 30]); }   // los nombres esquivan los rótulos de PvP
   for (const it of items) {
     if (it.lugar && !lugarVisible(it, lejos)) { if (!it.hidden) { it.el.style.display = 'none'; it.hidden = true; } continue; }
     const s = screenOf(it.w);
@@ -141,7 +142,7 @@ function choca(puestos, s, it) {
   puestos.push([x, s[1], w]);
   return false;
 }
-let lugares = [], numeros = [];
+let lugares = [], numeros = [], mapaListo = false;
 function ponerLugares() {
   removeItems(lugares); lugares = [];
   const L = (cfg.labels || []).filter((l) => l.text && l.position).sort((a, b) => (b.size || 100) - (a.size || 100));
@@ -282,6 +283,45 @@ function zoneMesh(outline, y) {
   const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(w.map((p) => new THREE.Vector3(p[0], y + 0.12, p[1]))), zoneLine);
   for (const o of [fill, wall, line]) { o.renderOrder = 30; g.add(o); }
   return g;
+}
+// Zonas de PvP: un disco rojo apoyado en el terreno, un muro bajo en el borde y su rótulo.
+const pvpFill = [1, 2].map((n) => new THREE.MeshBasicMaterial({ color: '#ff2a1f', transparent: true, opacity: n > 1 ? 0.28 : 0.15, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+const pvpMuro = [1, 2].map((n) => new THREE.MeshBasicMaterial({ color: '#ff3b30', transparent: true, opacity: n > 1 ? 0.42 : 0.24, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+const pvpLinea = new THREE.LineBasicMaterial({ color: '#ff5a4f', transparent: true, opacity: 0.9, depthTest: false, toneMapped: false, fog: false });
+let zonasPvp = [], grupoPvp = null, rotulosPvp = [];
+function setZonas(L) { zonasPvp = L || []; ponerZonas(); }
+function borrarZonas() {
+  removeItems(rotulosPvp); rotulosPvp = [];
+  if (grupoPvp) { if (scene) scene.remove(grupoPvp); grupoPvp.traverse((x) => x.geometry && x.geometry.dispose()); grupoPvp = null; }
+}
+function ponerZonas() {
+  borrarZonas();
+  if (!real || !scene || !mapaListo) return;
+  grupoPvp = new THREE.Group();
+  const N = 72, A = 14, bajo = T.mapas3d.numero(currentFloor) < 0;
+  if (!bajo) for (const z of zonasPvp) {
+    const cx = -z.x, cz = z.z, base = real.suelo(cx, cz), pos = [], idx = [], muro = [], mi = [], borde = [];
+    // El terreno manda, pero un barranco no arrastra el círculo más de 25 m.
+    const y = (x, q) => Math.max(base - 25, Math.min(base + 25, real.suelo(x, q))) + 0.6;
+    for (let a = 0; a <= A; a++) for (let i = 0; i < N; i++) {
+      const t = (i / N) * Math.PI * 2, r = (z.r * a) / A, x = cx + Math.cos(t) * r, q = cz + Math.sin(t) * r;
+      pos.push(x, y(x, q), q);
+      if (a) { const p = (a - 1) * N + i, s = (a - 1) * N + ((i + 1) % N); idx.push(p, s, p + N, s, s + N, p + N); }
+    }
+    for (let i = 0; i < N; i++) {
+      const k = (A * N + i) * 3, h = i * 2, s = ((i + 1) % N) * 2;
+      muro.push(pos[k], pos[k + 1] - 1, pos[k + 2], pos[k], pos[k + 1] + Math.max(3, z.r * 0.07), pos[k + 2]); mi.push(h, h + 1, s, h + 1, s + 1, s);
+      borde.push(new THREE.Vector3(pos[k], pos[k + 1], pos[k + 2]));
+    }
+    const malla = (p, ix, m, orden) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const o = new THREE.Mesh(g, m); o.renderOrder = orden; grupoPvp.add(o); };
+    malla(pos, idx, pvpFill[z.nivel - 1], 5); malla(muro, mi, pvpMuro[z.nivel - 1], 6);
+    const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(borde), pvpLinea); l.renderOrder = 7; grupoPvp.add(l);
+    const el = document.createElement('div'); el.className = 'pvp-rot'; el.innerHTML = `<span class="${z.nivel > 1 ? '' : 'medio'}">PvP</span>`; el.style.zIndex = '400';
+    const alto = borde.reduce((a, b) => (b.z < a.z ? b : a));
+    rotulosPvp.push(addItem(el, alto.clone(), 0, 0));
+  }
+  scene.add(grupoPvp);
+  render();
 }
 function showZone(it) {
   const o = it.rec && it.rec.outline;
@@ -614,7 +654,7 @@ function show(el, c) {
   return abrirReal(c, T.mapas3d.de(c.key));
 }
 function abrirReal(c, info) {
-  currentFloor = ''; realKey = c.key; ultimas = []; ultimoYo = null; espera = [];
+  mapaListo = false; currentFloor = ''; realKey = c.key; ultimas = []; ultimoYo = null; espera = [];
   status(TX('Cargando el mapa…'));
   const my = token, mio = (f) => (...a) => { if (my === token) f(...a); };
   real = abrirMotor(info.carpeta, container.clientWidth || 800, container.clientHeight || 600, {
@@ -622,7 +662,9 @@ function abrirReal(c, info) {
     piso: mio((n) => setFloor(T.mapas3d.nombre(realKey, n))),
     caminar: mio((si) => { root.classList.toggle('caminando', si); status(si ? TX('W A S D caminar · Shift correr · arrastrar para mirar · E subir de piso · Q bajar · Esc salir') : ''); document.dispatchEvent(new Event('tt-mapa-modo')); }),
     lista: mio((etapa) => {
+      mapaListo = true;
       ponerLugares();
+      ponerZonas();
       setMarkers(ultimas);
       if (etapa === 1) return status('');
       document.dispatchEvent(new Event('tt-mapa-modo'));
@@ -643,6 +685,7 @@ function abrirReal(c, info) {
 function cerrarReal() {
   if (!real) return;
   const m = real;
+  borrarZonas(); mapaListo = false;
   removeItems(lugares.concat(numeros)); lugares = []; numeros = [];
   real = null; realKey = ''; ultimoYo = null; espera = [];
   root.classList.remove('caminando');
@@ -677,7 +720,7 @@ function destroy() {
 }
 function setFloor(name) {
   currentFloor = name || '';
-  if (real) { real.ponerPiso(T.mapas3d.numero(currentFloor)); dimAll(); render(); }
+  if (real) { real.ponerPiso(T.mapas3d.numero(currentFloor)); dimAll(); if (zonasPvp.length) ponerZonas(); render(); }
   document.dispatchEvent(new CustomEvent('tt-floor', { detail: currentFloor }));
 }
 function setLabels(on, talla) { showLabels = !!on; if (talla && cfg && real) ponerLugares(); render(); }
@@ -686,5 +729,5 @@ function fit() { if (real) real.verTodo(); }
 const currentConfig = () => cfg;
 const getFloor = () => currentFloor;
 
-T.mapview3d = { show, setFloor, setMarkers, setLabels, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, real: () => (real ? fachada : null) };
+T.mapview3d = { show, setFloor, setMarkers, setLabels, setZonas, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, real: () => (real ? fachada : null) };
 document.dispatchEvent(new Event('tt-3d-ready'));

@@ -1,4 +1,4 @@
-// Misiones que tarkov.dev todavía no trae: la cadena [KORD BREACH] de la Temporada 1, las nuevas del
+// Misiones que tarkov.dev todavía no trae: las de cada temporada (con su número: solo salen en la que está abierta), las nuevas del
 // conductor del BTR en Lighthouse y las del rework de Lighthouse (To the Light, Make Amends, Skier). Datos de la wiki oficial (escapefromtarkov.fandom.com, CC BY-SA);
 // los puntos se ubicaron a partir de los mapas de sus guías. Los nombres en español son traducción propia
 // (salvo "Marcha Atrás" y "Reseña Honesta", tomados del juego).
@@ -9,6 +9,34 @@ TT.extraquests = (() => {
   const WIKI = 'https://escapefromtarkov.fandom.com/wiki/';
   // t: tipo de objetivo (define el ícono) · at: [[mapa, [x, y, z]], …] (y null = planta principal)
   const Q = [
+    // Temporada 2: UNTAR Control. Nombres en español de traducción propia; sin puntos en el mapa hasta que haya guía.
+    {
+      en: 'Peace Begins with Me', es: 'La Paz Empieza Conmigo', trader: 'peacekeeper', temporada: 2, exp: 8000,
+      obj: [
+        { t: 'shoot', es: 'Elimina a 5 Scavs en Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline o Lighthouse', n: 5, maps: ['ground-zero', 'interchange', 'streets-of-tarkov', 'customs', 'woods', 'shoreline', 'lighthouse'] },
+        { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
+      ],
+    },
+    {
+      en: 'Lay the Cable', es: 'Tender el Cable', trader: 'peacekeeper', temporada: 2, prev: ['Peace Begins with Me'], exp: 13000,
+      obj: [
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en las mesas junto al camión Ural del tránsito a Customs, en Interchange', maps: ['interchange'] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en el almacén del campamento de la UNTAR al sur del centro comercial ULTRA, en Interchange', maps: ['interchange'] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la salida del puesto de control de la ONU, en Customs', maps: ['customs'] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la caseta del puesto de observación de la UNTAR, sobre la gasolinera nueva, en Customs', maps: ['customs'] },
+        { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
+      ],
+    },
+    {
+      en: 'Rerouting...', es: 'Cambio de Ruta...', trader: 'peacekeeper', map: 'woods', temporada: 2, prev: ['Lay the Cable'], exp: 14000,
+      obj: [
+        { t: 'findQuestItem', es: 'Localiza y obtén los informes de inteligencia de la unidad móvil de la UNTAR en Woods', maps: ['woods'] },
+        { t: 'giveQuestItem', es: 'Entrega los informes' },
+        { t: 'shoot', es: 'Elimina a 10 objetivos cualquiera en Woods', n: 10, maps: ['woods'] },
+        { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
+      ],
+    },
+    // Temporada 1: KORD BREACH (terminó el 07-12-2026): sin «temporada» ni «allModes». Ya no se muestran.
     {
       en: 'Uninvited Guests - Part 1', es: 'Invitados Indeseados - Parte 1', trader: 'prapor', map: 'shoreline', prev: ['Tour'], ll: { prapor: 2 }, exp: 6000,
       obj: [
@@ -384,6 +412,9 @@ TT.extraquests = (() => {
 
   // Texto en inglés de cada objetivo (de la wiki, en el mismo orden): sirve para elegir su foto de la guía.
   const EN = {
+    'Peace Begins with Me': ['Eliminate 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse', 'Do not attack UNTAR officers'],
+    'Lay the Cable': ['Stash any Electronics or Energy Elements item at the tables near the Ural truck at the Customs transit on Interchange', 'Stash any Electronics or Energy Elements item in the storage area of the UNTAR camp south of ULTRA mall on Interchange', 'Stash any Electronics or Energy Elements item at the UN Checkpoint extract on Customs', 'Stash any Electronics or Energy Elements item in the shack at the UNTAR observation post above new gas station on Customs', 'Do not attack UNTAR officers'],
+    'Rerouting...': ["Locate and obtain the UNTAR mobile unit's intelligence reports on Woods", 'Hand over the item', 'Eliminate any 10 targets on Woods', 'Do not attack UNTAR officers'],
     'Uninvited Guests - Part 1': ['Locate and obtain the case with military equipment', 'Investigate the shack next to the sordi tower on Shoreline', 'Investigate the second floor of the weather station building on Shoreline', 'Investigate the hydroelectric power station on Shoreline', 'Bring the case with military equipment to the BTR Driver'],
     'Uninvited Guests - Part 2': ['Obtain and hand over the case with military equipment'],
     'Unanswered Calls': ["Stash Therapist's letter at the reception desk on the second floor of the TerraGroup office on Ground Zero", 'Extract from the location through the Nakatani Basement Stairs or Emercom Checkpoint exfil'],
@@ -467,7 +498,7 @@ TT.extraquests = (() => {
       D.relevos.push({ de: id, a: t.id, objetivos });
     };
     for (const q of Q) {
-      if (!q.allModes && mode !== 'pvp-season') continue;
+      if (!q.allModes && (mode !== 'pvp-season' || (q.temporada || 1) !== TT.temporada.n)) continue;
       const id = 'kb-' + slug(q.en);
       if (D.tasks[id]) { added.push(id); continue; }
       const suya = D.tasks[byEn[q.en.toLowerCase()]];
@@ -477,7 +508,7 @@ TT.extraquests = (() => {
       byEn[q.en.toLowerCase()] = id;
       D.tasks[id] = {
         id,
-        name: (q.allModes ? '' : '[KORD BREACH] ') + (TX.en ? q.en : q.es),
+        name: (q.allModes ? '' : `[${TT.temporada.nombre}] `) + (TX.en ? q.en : q.es),
         nameEn: q.en,
         trader,
         map: q.map ? mapIds(q.map)[0] || null : null,

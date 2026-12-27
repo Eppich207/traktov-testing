@@ -9,7 +9,10 @@ TT.ruta = (() => {
   let cfg = null, lista = [], salidas = [], yo = null, activa = false, quiere = false, firma = '', turno = 0;
   const vista = () => (TT.mapview3d && TT.mapview3d.real && TT.mapview3d.real()) || null;
   const guardado = () => { const r = (TT.settings.ruta = TT.settings.ruta || {}); return (r[cfg.key] = r[cfg.key] || { van: [], salida: '' }); };
-  const modo = () => (TT.settings.rutaModo === 'rapida' ? 'rapida' : 'cubierta');
+  // rapida: lo más corto · cubierta: evita lo que se ve de lejos · evita: además rodea las zonas de PvP.
+  const MODOS = () => [['evita', TX('Evitar PvP'), TX('Rodea las zonas de PvP y los lugares que se ven de lejos, aunque camines más')], ['cubierta', TX('Con cobertura'), TX('Evita los lugares que se ven de lejos, pero puede cruzar zonas de PvP')], ['rapida', TX('Más corta'), TX('Directo, con riesgo: no evita nada')]];
+  const modo = () => (['rapida', 'cubierta'].includes(TT.settings.rutaModo) ? TT.settings.rutaModo : 'evita');
+  const zonas = () => (TT.pvp ? TT.pvp.activas(cfg.key) : []);
   const llave = (m) => (m.kind.startsWith('st:') ? 'h' : 'm') + m.p.map((v) => (v == null ? '' : Math.round(v))).join(',');
   // «<b>Misión</b><br>Objetivo…» -> las dos líneas en texto.
   const textos = (html) => { const d = document.createElement('div'); d.innerHTML = String(html || '').replace(/<br>/g, '\n'); const t = d.textContent.split('\n').map((x) => x.trim()).filter(Boolean); return [t[0] || TX('Misión'), t.slice(1).join(' · ')]; };
@@ -54,7 +57,7 @@ TT.ruta = (() => {
     if (activa) { quitar(); quiere = true; } else pintar();
   }
   const elegidas = () => { const v = new Set(guardado().van); return lista.filter((m) => v.has(llave(m))); };
-  const pedido = () => JSON.stringify([elegidas().map(llave), guardado().salida, modo(), yo && yo.p]);
+  const pedido = () => JSON.stringify([elegidas().map(llave), guardado().salida, modo(), yo && yo.p, zonas().map((z) => z.id)]);
 
   function pintar() {
     const caja = $('#m-ruta');
@@ -71,7 +74,7 @@ TT.ruta = (() => {
     caja.innerHTML = TX`<div class="rt-yo"><span>${yo ? esc(yo.texto) : TX('Saca una captura en la partida o marca dónde estás.')}</span><button class="btn small" data-ruta="marcar">Marcar</button></div>
       ${lista.length ? TX`<div class="rt-acc"><button data-ruta="cerca">Elegir las más cercanas</button><button data-ruta="nada">Ninguna</button></div><div class="rt-lista">${filas}</div>` : TX('<p class="muted small">No hay objetivos con lugar en este mapa con los filtros actuales.</p>')}
       <select data-ruta-sal aria-label="Terminar en"><option value="">Sin salida fija</option>${op('shared', TX('Salidas para todos'))}${op('pmc', TX('Salidas de PMC'))}${op('scav', TX('Salidas de Scav'))}${op('transit', TX('Tránsitos'))}</select>
-      <div class="seg seg-wide rt-modo"><button data-ruta-modo="cubierta" class="${modo() === 'cubierta' ? 'active' : ''}" title="Evita los lugares que se ven de lejos">Con cobertura</button><button data-ruta-modo="rapida" class="${modo() === 'rapida' ? 'active' : ''}">Más corta</button></div>
+      <div class="seg seg-wide rt-modo">${MODOS().map(([k, n, d]) => `<button data-ruta-modo="${k}" class="${modo() === k ? 'active' : ''}" title="${esc(d)}">${esc(n)}</button>`).join('')}</div>
       <div class="rt-acc2">${barra()}</div>
       <div id="m-ruta-res" aria-live="polite">${resultado}</div>`;
     if (caja.querySelector('.rt-lista')) caja.querySelector('.rt-lista').scrollTop = arriba;
@@ -102,7 +105,7 @@ TT.ruta = (() => {
     const destinos = sel.map(punto);
     if (!estaba) pintar();
     resumir(TX('Buscando…')); decir(TX('<p>Buscando el mejor camino…</p>'));
-    const r = await v.rutear({ inicio: yo.p, destinos, salida: s && s.p, modo: modo() });
+    const r = await v.rutear({ inicio: yo.p, destinos, salida: s && s.p, modo: modo() === 'rapida' ? 'rapida' : 'cubierta', zonas: zonas(), evitar: modo() === 'evita' });
     if (!r || mio !== turno) return;
     if (r.error) { v.numeros([]); resumir(TX('Sin camino: ver por qué')); return decir(`<p>${esc(r.error)}</p>`); }
     pasos = r.tramos.map((t) => ({ t, p: t.salida ? s.p : destinos[t.a], tx: t.salida ? [TX('Salida'), s.nombre] : rotulo(sel[t.a]) }));
@@ -117,8 +120,10 @@ TT.ruta = (() => {
     }).join('');
     resumir(pasos.length ? `${Math.round(r.largo)} m · ${pasos.length} ${pasos.length > 1 ? TX('paradas') : TX('parada')}` : TX('Sin camino: ver por qué'));
     const no = r.fuera.map((i) => sel[i]).filter(Boolean).map((m) => rotulo(m)[0]);
-    decir(TX`<p class="rt-tot"><b>${Math.round(r.largo)} m</b> en total · ${Math.round(100 * r.visto / Math.max(1, r.largo))}% a la vista</p>
-      <div class="rt-ley"><span><i style="background:#35c77f"></i>Cubierto</span><span><i style="background:#f0c23c"></i>A medias</span><span><i style="background:#ee5340"></i>Expuesto</span></div>
+    const pvp = TT.pvp ? TT.pvp.cruce(cfg.key, r.tramos) : { total: 0, zonas: [] };
+    const riesgo = !zonas().length ? '' : pvp.zonas.length ? TX`<p class="rt-pvp">${Math.round(pvp.total)} m por zonas de PvP: ${pvp.zonas.map(esc).join(' · ')}</p>` : TX('<p class="rt-pvp libre">No pasa por zonas de PvP</p>');
+    decir(TX`<p class="rt-tot"><b>${Math.round(r.largo)} m</b> en total · ${Math.round(100 * r.visto / Math.max(1, r.largo))}% a la vista</p>${riesgo}
+      <div class="rt-ley"><span><i style="background:#35c77f"></i>Cubierto</span><span><i style="background:#f0c23c"></i>A medias</span><span><i style="background:#ee5340"></i>Expuesto o PvP</span></div>
       <ol class="rt-pasos">${filas}</ol>${r.sinSalida ? TX('<p>No encontré camino a esa salida.</p>') : ''}${no.length ? TX`<p>Sin camino a pie: ${[...new Set(no)].map(esc).join(' · ')}</p>` : ''}`);
   }
   function quitar() { activa = quiere = false; turno++; resultado = corto = ''; const v = vista(); if (v) { v.borrarRuta(); v.numeros([]); } pintar(); }

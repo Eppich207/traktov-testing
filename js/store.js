@@ -93,6 +93,11 @@ if (TT.settings.mapStyle === 'tile') TT.settings.mapStyle = 'svg'; // la vista S
 // Hasta la 112, el botón de mapa de una misión no activa dejaba el mapa en "Activas + disponibles": se repone una sola vez.
 if (!TT.settings.scopeFix) { TT.settings.scopeFix = true; TT.settings.mapOnlyActive = true; TT.saveSettings(); }
 
+// Temporada en curso. Al empezar otra: cambiar estos datos y las misiones con «temporada» de extraquests.js.
+TT.temporada = { n: 2, nombre: 'UNTAR Control', inicio: Date.UTC(2026, 11, 26, 7) / 1000 };
+// Desde cuándo valen los registros del juego (segundos): lo anterior es de otro personaje y no se vuelve a marcar.
+TT.desde = () => Math.max((TT.progress && TT.progress.desde) || 0, TT.settings.mode === 'pvp-season' ? TT.temporada.inicio : 0);
+
 TT.progress = null;
 TT.loadProgress = () => {
   TT.progress = Object.assign(

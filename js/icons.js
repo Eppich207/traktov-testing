@@ -80,6 +80,7 @@ TT.icons = (() => {
     keyspawn: { color: '#ff9f43', glyph: 'key', label: TX('Dónde aparecen las llaves') },
     lock: { color: '#d4b45a', glyph: 'lock', label: TX('Puertas con llave') },
     switch: { color: '#6fc3df', glyph: 'lever', label: TX('Interruptores y palancas') },
+    pvp: { color: '#ff3b30', glyph: 'skull', label: TX('Círculos rojos en el mapa') },
     labels: { color: '#9a9a8f', glyph: 'label', label: TX('Nombres de zonas') },
   };
 

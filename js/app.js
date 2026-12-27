@@ -1004,10 +1004,11 @@ window.TT = window.TT || {};
     { id: 'containers', title: TX('Contenedores'), keys: [] },
     { id: 'mechanics', title: TX('Llaves y mecanismos'), keys: ['keyspawn', 'lock', 'switch'] },
     { id: 'other', title: TX('Peligros y otros'), keys: ['minefield', 'stationary', 'btr'] },
+    { id: 'pvp', title: TX('Zonas de PvP'), keys: ['pvp'] },
     { id: 'map', title: TX('Mapa'), keys: ['labels'] },
   ];
-  const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, story: true, keyspawn: true };
-  const GROUP_COLLAPSED_DEFAULT = { containers: true, mechanics: true, other: true, spawns: true };
+  const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, pvp: true, story: true, keyspawn: true };
+  const GROUP_COLLAPSED_DEFAULT = { containers: true, mechanics: true, other: true, spawns: true, pvp: true };
   const layerOn = (k) => (k in TT.settings.mapLayers ? !!TT.settings.mapLayers[k] : k.startsWith('h:') || k.startsWith('st:') ? true : !!LAYER_DEFAULTS[k]);
   // Ítems buscados: los elige el jugador (con color y símbolo) y valen para todos los mapas.
   const huntList = () => (TT.settings.huntItems = TT.settings.huntItems || []);
@@ -1268,6 +1269,7 @@ window.TT = window.TT || {};
     }
     containerKeys.sort((a, b) => TT.icons.info(a).label.localeCompare(TT.icons.info(b).label));
     byKind.labels = (cfg.labels || []).map(() => ({}));
+    byKind.pvp = TT.pvp.activas(cfg.key).map(() => ({}));
     sideTasks.sort((a, b) => (L.taskStatus(b.task) === 'active') - (L.taskStatus(a.task) === 'active') || traderOf(a.task).order - traderOf(b.task).order);
     return { byKind, sideTasks, packTasks, containerKeys, missingNpcs: m ? (m.npcs || []).filter((n) => n.missing && n.missing.length) : [] };
   }
@@ -1709,13 +1711,21 @@ window.TT = window.TT || {};
   const nombresHtml = () => `<div class="lg-nombres"><div class="seg seg-wide">${NOMBRES().map(([k, n, d]) => `<button data-nombres="${k}" class="${TT.settings.mapNames === k ? 'active' : ''}" title="${esc(d)}">${esc(n)}</button>`).join('')}</div>
     <label title="${esc(TX('Tamaño de los nombres'))}"><i>A</i><input type="range" data-nombres-talla min="60" max="180" step="5" value="${Math.round((TT.settings.mapNamesScale || 1) * 100)}"><b>A</b></label></div>`;
 
+  // Zonas de PvP del mapa: cuáles se usan (en los círculos y en la ruta) y las propias.
+  const pvpHtml = () => {
+    const L = TT.pvp.todas(TT.mapview.currentConfig().key);
+    return `<div class="lg-pvp">${L.map((z) => `<span class="pvp-z ${z.on ? '' : 'off'} ${z.nivel > 1 ? 'alta' : ''}"><button data-pvp="${esc(z.id)}" aria-pressed="${z.on}" title="${esc(TT.pvp.rotulo(z))}">${esc(z.n)}</button>${z.mia ? `<button data-pvp-x="${esc(z.id)}" title="${esc(TX('Borrar esta zona'))}">×</button>` : ''}</span>`).join('')}
+      <button class="lg-add" data-pvp-mas title="${esc(TX('Marca en el mapa un lugar donde siempre te encuentras con jugadores'))}">${esc(TX('＋ Agregar zona…'))}</button>
+      <p class="muted small">${esc(L.some((z) => !z.mia) ? TX('Lugares donde suele haber jugadores, no lo que pasa en tu partida.') : TX('Este mapa no trae zonas: agrega las tuyas.'))}</p></div>`;
+  };
+
   function renderLegend(byKind, containerKeys, missingNpcs) {
     const open = legendIsOpen();
     const groups = LEGEND.map((g) => {
       const keys = groupKeys(g, containerKeys);
       // Ítems buscados: siempre visible (con el botón para agregar), aunque en este mapa no salgan.
       const isHunt = g.id === 'hunt';
-      const present = isHunt ? keys : keys.filter((k) => (byKind[k] || []).length || g.id === 'quests');
+      const present = isHunt ? keys : keys.filter((k) => (byKind[k] || []).length || g.id === 'quests' || g.id === 'pvp');
       if (!present.length && !isHunt && g.id !== 'story') return '';
       const onCount = present.filter(layerOn).length;
       const collapsed = groupCollapsed(g.id);
@@ -1728,6 +1738,7 @@ window.TT = window.TT || {};
         return TX`<div class="lg-hrow">${btn}<button class="lg-x" data-hunt-edit="${id}" title="Cambiar símbolo y color">✎</button><button class="lg-x" data-hunt-del="${id}" title="Dejar de buscar este ítem">×</button></div>`;
       }).join('') + (isHunt && !collapsed && present.length ? TX`<label class="chk small lg-floor" title="Oculta los lugares con poca probabilidad (puntos donde compiten muchos ítems). Los de probabilidad alta se ven más grandes."><input type="checkbox" data-hunt-likely ${huntOnlyLikely() ? 'checked' : ''}> Solo lugares probables</label>` : '')
         + (g.id === 'story' && !collapsed ? TX`<label class="chk small lg-floor" title="Muestra solo los próximos pasos pendientes de cada capítulo (lo que el juego tiene activo). Apágalo para ver todo el capítulo."><input type="checkbox" data-story-now ${storyOnlyNow() ? 'checked' : ''}> Solo lo que toca ahora</label>` : '')
+        + (g.id === 'pvp' && !collapsed ? pvpHtml() : '')
         + (g.id === 'map' && !collapsed && layerOn('labels') ? nombresHtml() : '')
         + (isHunt && !collapsed ? TX('<button class="lg-add" data-hunt-add title="Elige un ítem y el mapa muestra dónde puede aparecer suelto">＋ Buscar un ítem…</button>') : '');
       return TX`<div class="lg-group ${collapsed ? 'collapsed' : ''}">
@@ -2264,7 +2275,7 @@ window.TT = window.TT || {};
     const { byKind, sideTasks, packTasks, containerKeys, missingNpcs } = mapContent(cfg);
     lastContainerKeys = containerKeys;
     const markers = [];
-    for (const k in byKind) if (k !== 'labels' && layerOn(k)) markers.push(...byKind[k]);
+    for (const k in byKind) if (k !== 'labels' && k !== 'pvp' && layerOn(k)) markers.push(...byKind[k]);
     TT.mapview.setMarkers(markers);
     TT.ruta.datos(cfg, markers, routeExits(cfg));
     refreshMapMarkers.byKind = byKind;
@@ -2272,6 +2283,7 @@ window.TT = window.TT || {};
     // Para el modo seguimiento: todo lo visible menos spawns y contenedores (serían demasiados).
     refreshMapMarkers.near = markers.filter((m) => !m.kind.startsWith('spawn') && !m.kind.startsWith('c:'));
     TT.mapview.setLabels(layerOn('labels'));
+    TT.mapview.setZonas(layerOn('pvp') ? TT.pvp.activas(cfg.key) : []);
     renderLegend(byKind, containerKeys, missingNpcs);
     renderPack(cfg, packTasks);
     refreshMapMarkers.side = packTasks;
@@ -2562,6 +2574,18 @@ window.TT = window.TT || {};
         return TT.mapview.setLabels(true);
       }
       if (e.target.closest('.lg-nombres')) return;
+      const pz = e.target.closest('[data-pvp], [data-pvp-x], [data-pvp-mas]');
+      if (pz) {
+        const key = TT.mapview.currentConfig().key;
+        if (pz.dataset.pvp) TT.pvp.alternar(key, pz.dataset.pvp);
+        else if (pz.dataset.pvpX) TT.pvp.quitar(key, pz.dataset.pvpX);
+        else {
+          if (TT.mapview.pick((p) => { TT.pvp.agregar(key, p); refreshMapMarkers(); })) { pz.textContent = TX('Haz clic en el centro de la zona…'); pz.classList.add('active'); }
+          return;
+        }
+        return refreshMapMarkers();
+      }
+      if (e.target.closest('.lg-pvp')) return;
       if (e.target.closest('[data-hunt-add]')) return openHuntDialog();
       const he = e.target.closest('[data-hunt-edit]');
       if (he) return openHuntDialog(he.dataset.huntEdit);
@@ -2964,6 +2988,62 @@ window.TT = window.TT || {};
     for (const t of Object.values(TT.D.tasks)) { const st = L.taskStatus(t); if (st in counts) counts[st]++; }
     $('#pmc-summary').textContent = TX`${counts.active} activas · ${counts.available} disponibles · ${counts.completed} completadas`;
     $('#scan-auto').checked = !!TT.settings.scanAuto;
+    renderCero();
+  }
+
+  // ---------- Empezar de cero (temporada nueva, prestigio o reinicio) ----------
+  const enTemporada = () => TT.settings.mode === 'pvp-season';
+  const modoNombre = () => (enTemporada() ? TX('PvP Temporada') : TT.settings.mode === 'pve' ? 'PvE' : 'PvP');
+  const claveCopia = () => 'tt-respaldo-' + TT.settings.mode;
+  const conAvance = (p) => !!p && (p.level > 1 || ['tasks', 'objectives', 'traders', 'hideout', 'owned', 'story'].some((k) => Object.keys(p[k] || {}).length));
+
+  function renderCero() {
+    const copia = TT.ls.get(claveCopia(), null);
+    $('#pmc-cero').textContent = TX`Reiniciar mi perfil ${modoNombre()}`;
+    $('#pmc-cero-nota').textContent = enTemporada()
+      ? TX`Borra misiones, nivel, lealtades, hideout e ítems de tu perfil de temporada. Lo que hayas hecho en la temporada ${TT.temporada.n} se vuelve a marcar solo desde los registros del juego. Tus otros perfiles no cambian.`
+      : TX`Borra misiones, nivel, lealtades, hideout e ítems de tu perfil ${modoNombre()}. Tus otros perfiles no cambian.`;
+    $('#pmc-volver').classList.toggle('hidden', !copia);
+    if (copia) $('#pmc-volver').textContent = TX`Recuperar el perfil del ${new Date(copia.fecha).toLocaleDateString(TX.local)}`;
+    const avisar = enTemporada() && conAvance(TT.progress) && TT.progress.temporada !== TT.temporada.n;
+    if ($('#aviso-temporada').classList.toggle('hidden', !avisar) !== renderCero.oculto) { renderCero.oculto = !avisar; window.dispatchEvent(new Event('resize')); } // el mapa se reacomoda
+    if (avisar) $('#aviso-temporada-texto').textContent = TX`Empezó la temporada ${TT.temporada.n}. Tu perfil de temporada todavía tiene los datos de la anterior.`;
+  }
+
+  // Guarda ya mismo en el programa, sin esperar el guardado agrupado.
+  const guardarEnPrograma = (modo, p) => (TT.remote.hasBackend()
+    ? fetch(progressUrl(modo), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).catch(() => {}) : null);
+
+  // Cambia el perfil entero. Los datos que el nuevo no trae quedan vacíos: si no, otra ventana los conservaría.
+  async function ponerPerfil(p) {
+    for (const k of Object.keys(TT.progress)) if (!(k in p)) p[k] = Array.isArray(TT.progress[k]) ? [] : TT.progress[k] && typeof TT.progress[k] === 'object' ? {} : null;
+    TT.progress = p;
+    TT.saveProgress();
+    if (TT.remote.hasBackend()) await applyLogSnapshot();
+    await guardarEnPrograma(TT.settings.mode, TT.progress);
+    renderAll();
+  }
+
+  async function empezarDeCero() {
+    if (!confirm(TX`¿Reiniciar tu perfil ${modoNombre()}? Se guarda una copia y puedes recuperarla en Mi PMC.`)) return;
+    const viejo = TT.progress;
+    if (conAvance(viejo)) {
+      TT.ls.set(claveCopia(), { fecha: Date.now(), progress: viejo });
+      await guardarEnPrograma(TT.settings.mode + '-antes', viejo); // copia también en la carpeta del programa
+    }
+    const nuevo = { name: viejo.name || '', level: 1, faction: viejo.faction, traders: {}, tasks: {}, objectives: {}, hideout: {}, owned: {}, story: {}, appliedEvents: [], points: viejo.points || {}, logsByMode: true };
+    if (enTemporada()) nuevo.temporada = TT.temporada.n;
+    else nuevo.desde = Math.floor(Date.now() / 1000);
+    await ponerPerfil(nuevo);
+    toast(TX`Listo: tu perfil ${modoNombre()} empieza de cero. Pon tu nivel en Mi PMC.`);
+  }
+
+  async function recuperarPerfil() {
+    const copia = TT.ls.get(claveCopia(), null);
+    if (!copia || !confirm(TX`¿Volver al perfil ${modoNombre()} del ${new Date(copia.fecha).toLocaleDateString(TX.local)}? Reemplaza el actual.`)) return;
+    localStorage.removeItem(claveCopia());
+    await ponerPerfil(copia.progress);
+    toast(TX('Perfil recuperado.'));
   }
 
   let scanFound = [];
@@ -3027,6 +3107,10 @@ window.TT = window.TT || {};
   }
 
   function bindPmc() {
+    $('#pmc-cero').addEventListener('click', empezarDeCero);
+    $('#aviso-temporada-cero').addEventListener('click', empezarDeCero);
+    $('#pmc-volver').addEventListener('click', recuperarPerfil);
+    $('#aviso-temporada-ok').addEventListener('click', () => { TT.progress.temporada = TT.temporada.n; TT.saveProgress(); renderCero(); });
     $('#pmc-name').addEventListener('change', (e) => { TT.progress.name = e.target.value.trim(); TT.saveProgress(); });
     $('#pmc-level').addEventListener('change', (e) => { $('#p-level').value = e.target.value; $('#p-level').dispatchEvent(new Event('change')); });
     $('#pmc-faction').addEventListener('change', (e) => { $('#p-faction').value = e.target.value; $('#p-faction').dispatchEvent(new Event('change')); });
@@ -3148,15 +3232,7 @@ window.TT = window.TT || {};
       e.target.value = '';
     });
     $('#s-refresh').addEventListener('click', async () => { await loadData(true); renderAll(); toast(TX('Datos actualizados.')); });
-    $('#s-reset').addEventListener('click', () => {
-      if (!confirm(TX('¿Borrar todo tu progreso de este modo? Exporta una copia antes si la quieres.'))) return;
-      localStorage.removeItem('tt-progress-' + TT.settings.mode);
-      TT.loadProgress();
-      TT.progress.logsByMode = true;
-      TT.saveProgress(); // también reemplaza la copia que guarda el programa: si no, volvía al reiniciar
-      renderAll();
-      toast(TX('Progreso borrado.'));
-    });
+    $('#s-reset').addEventListener('click', empezarDeCero);
   }
 
   // ---------- General ----------
@@ -3389,7 +3465,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 145;
+  const WEB_VERSION = 146;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 

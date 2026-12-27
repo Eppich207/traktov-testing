@@ -66,7 +66,8 @@ Los mismos 13 mapas con sus edificios, muebles y túneles.
 - **Ruta por tus misiones:** eliges hasta 12 objetivos y una salida, y los une en el mejor orden.
 - **Tramos seguros y expuestos:** el color de la línea dice qué tan a la vista quedas en cada parte del camino. **Verde** es cubierto, **amarillo** es a medias y **rojo** es expuesto: ahí te pueden ver desde lejos.
 - **Cuánto te expones:** antes de partir ves los metros y qué porcentaje del camino vas a la vista.
-- **Con cobertura o Más corta:** la primera da un rodeo para evitar los lugares expuestos; la segunda va directo. Comparas las dos y eliges.
+- **Tres formas de ir:** **Evitar PvP** rodea las zonas donde suele haber jugadores y los lugares expuestos, aunque camines más. **Con cobertura** solo evita que te vean de lejos. **Más corta** va directo, con riesgo. Las comparas y eliges.
+- **Zonas de PvP:** círculos rojos en los lugares donde la gente se suele encontrar (Dorms, Resort, Sawmill…), y la ruta te dice si pasa por alguna. Apagas las que no te sirvan y agregas las tuyas en la leyenda. Son lugares habituales: Traktov no sabe quién hay en tu partida.
 - **Se actualiza sola:** cada captura que sacas la vuelve a trazar desde donde estás.
 - **Paradas en orden:** qué hacer en cada una y cuánto falta.
 
@@ -83,6 +84,7 @@ Las rutas se dibujan en el mapa 3D.
 - **Detectar misiones activas:** sacas una captura de la pantalla de Tareas con la tecla del juego y Traktov la lee sola; revisas la lista y la aplicas. También puedes pegar una imagen. El texto se lee en tu PC.
 - **Mi PMC:** nivel, facción y lealtad con cada comerciante, para que solo aparezca lo que puedes hacer.
 - **Tres modos:** PvP, PvP Temporada y PvE, cada uno con su propio progreso.
+- **Empezar de cero:** al cambiar la temporada, o cuando quieras, reinicias un perfil con un botón. Lo que ya hiciste en la temporada nueva se marca solo y el perfil anterior queda guardado para recuperarlo.
 
 ![Lista de misiones por comerciante](imagenes/misiones.jpg)
 
@@ -213,12 +215,12 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 - **Walk:** explore the map on foot with W A S D.
 - **Light:** fewer details, to keep it open while you play.
 
-**Route.** Pick up to 12 objectives and an extract, and it joins them in the best order. The line is colored by how exposed you are: **green** is covered, **yellow** is partly covered and **red** is exposed, where you can be seen from far away. It also shows the total distance and how much of the way you are exposed. **With cover** goes around the exposed spots; **Shortest** goes straight. Routes are drawn on the 3D map.
+**Route.** Pick up to 12 objectives and an extract, and it joins them in the best order. The line is colored by how exposed you are: **green** is covered, **yellow** is partly covered and **red** is exposed, where you can be seen from far away. It also shows the total distance and how much of the way you are exposed. Three ways to go: **Avoid PvP** goes around the areas where players usually fight and around exposed places, even if you walk more; **With cover** only avoids being seen from far away; **Shortest** goes straight there, at your own risk. **PvP areas** are shown as red circles on the map: turn off the ones you do not want and add your own in the legend. They are usual spots; Traktov does not know who is in your raid. Routes are drawn on the 3D map.
 
 **Quests and Story.** Every quest by trader, as **Cards**, **List** or **Tree**, plus the story chapters step by step.
 - **Goals:** choose Kappa, a trader, an item, a hideout module or an ending, and it tells you which quests to do first.
 - **Quest detection:** take a screenshot of the Tasks screen with the in-game key and Traktov reads it by itself; check the list and apply it. You can also paste an image.
-- **My PMC:** your level, faction and trader loyalty. PvP, PvP Season and PvE keep separate progress.
+- **My PMC:** your level, faction and trader loyalty. PvP, PvP Season and PvE keep separate progress. **Start over** resets one profile when a new season begins, or whenever you want: what you already did in the new season is marked automatically and the old profile is kept so you can restore it.
 
 **Looting.** Hover over an item in game to see its market price, best trader and value per slot, and how many you still need. The **HUD** shows it in a small window you can customise.
 
