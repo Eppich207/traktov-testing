@@ -33,7 +33,7 @@ Son 14 mapas propios, dibujados piso por piso, incluido el búnker End of the Li
 - **Misiones en el mapa:** cada objetivo con su ícono, su zona y una foto del lugar.
 - **Qué llevar:** la lista de llaves, marcadores y objetos que piden tus misiones en ese mapa, para marcar mientras armas el inventario.
 - **Llaves y puertas:** qué llave abre cada puerta y dónde puede aparecer esa llave.
-- **Salidas y tránsitos:** de PMC, de Scav y compartidas, con foto y con la palanca que hay que activar antes, si la tiene. En tu perfil de temporada, cada salida dice además qué pide: navegador GPS, ir sin mochila, no ser enemigo de la UNTAR, euros o esperar unos minutos.
+- **Salidas y tránsitos:** de PMC, de Scav y compartidas (el botón **PMC / Scav**, sobre el mapa, deja a la vista las que te sirven en cada caso; si lo aprietas de nuevo, las oculta todas), con foto y con la palanca que hay que activar antes, si la tiene. En tu perfil de temporada, cada salida dice además qué pide: navegador GPS, ir sin mochila, no ser enemigo de la UNTAR, euros o esperar unos minutos.
 - **Buscar un ítem:** eliges un ítem y el mapa marca dónde puede aparecer, con los lugares más probables más grandes.
 - **Leyenda:** muestras u ocultas spawns, jefes, cultistas, Rogues, Raiders, soldados de la UNTAR y las zonas que tienen cerradas, francotiradores, contenedores, campos minados, armas fijas y paradas del BTR.
 - **Nombres de zonas:** eliges cuántos ver (pocos, normal o todos) y su tamaño. En normal no se enciman.
@@ -191,6 +191,10 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 - Historia y fotos de referencia: [wiki de Escape from Tarkov](https://escapefromtarkov.fandom.com), con licencia CC BY-NC-SA.
 - Programas incluidos: Leaflet, three.js y QRCode.js.
 
+### Gracias por sus ideas · Thanks for the ideas
+
+- [ElenaRivilla](https://github.com/ElenaRivilla): cambio entre salidas de PMC y de Scav · switch between PMC and Scav extracts ([sugerencia 1](https://github.com/elatano/traktov/issues/1)).
+
 ## English
 
 **Take a screenshot in raid and see where you are, what you still need and how to get out.**
@@ -206,7 +210,7 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 - **Tracking:** shows only your area and lists what is around you, with distance and direction.
 - **What to bring:** the keys, markers and items your quests need on that map.
 - **Keys and doors:** which key opens each door, and where that key can spawn.
-- **Floors, legend, extracts, transits and item search:** show or hide each type of marker and find where an item can spawn.
+- **Floors, legend, extracts, transits and item search:** show or hide each type of marker and find where an item can spawn. The **PMC / Scav** button above the map shows only the extracts you can use on each side; press it again to hide them all.
 - **Season extracts:** on your season profile, each extract says what it needs: a GPS navigator, no backpack, not being hostile to UNTAR, euros or waiting a few minutes. The zones closed by UNTAR are marked too.
 - **Area names:** choose few, normal or all, and their size, from the legend.
 

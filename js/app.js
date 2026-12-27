@@ -1010,6 +1010,14 @@ window.TT = window.TT || {};
   const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, pvp: true, story: true, keyspawn: true, cerrada: true };
   const GROUP_COLLAPSED_DEFAULT = { containers: true, mechanics: true, other: true, spawns: true, pvp: true };
   const layerOn = (k) => (k in TT.settings.mapLayers ? !!TT.settings.mapLayers[k] : k.startsWith('h:') || k.startsWith('st:') ? true : !!LAYER_DEFAULTS[k]);
+  // Botón PMC / Scav: prende de una vez las salidas que sirven para cada uno. Si el jugador las combinó a mano en la leyenda, no se marca ninguno.
+  const BANDOS = { pmc: { expmc: true, exscav: false, exshared: true, extransit: true }, scav: { expmc: false, exscav: true, exshared: true, extransit: false } };
+  const pintarBando = () => {
+    for (const b of $$('#m-bando [data-bando]')) {
+      const si = Object.entries(BANDOS[b.dataset.bando]).every(([k, v]) => layerOn(k) === v);
+      b.classList.toggle('active', si); b.setAttribute('aria-pressed', si);
+    }
+  };
   // Ítems buscados: los elige el jugador (con color y símbolo) y valen para todos los mapas.
   const huntList = () => (TT.settings.huntItems = TT.settings.huntItems || []);
   const huntKeys = () => huntList().map((h) => 'h:' + h.id);
@@ -2271,11 +2279,17 @@ window.TT = window.TT || {};
       ...m.transits.map((t) => ({ tipo: 'transit', nombre: t.name, p: t.pos }))].filter((s) => s.p);
   }
 
+  let avisoSinScav = '';
   function refreshMapMarkers() {
     const cfg = TT.mapview.currentConfig();
     if (!cfg) return;
+    pintarBando();
     const { byKind, sideTasks, packTasks, containerKeys, missingNpcs } = mapContent(cfg);
     lastContainerKeys = containerKeys;
+    // En Scav, un mapa sin salidas de Scav quedaría vacío sin explicación: se avisa una vez por mapa.
+    const hay = (k) => !!(byKind[k] && byKind[k].length), sinScav = !layerOn('expmc') && layerOn('exscav') && !hay('exscav') && !hay('exshared') && hay('expmc') ? cfg.key : '';
+    if (sinScav && sinScav !== avisoSinScav) toast(TX('Este mapa no tiene salidas de Scav. Para ver las de tu PMC, aprieta «PMC» arriba del mapa.'));
+    avisoSinScav = sinScav;
     const markers = [];
     for (const k in byKind) if (k !== 'labels' && k !== 'pvp' && layerOn(k)) markers.push(...byKind[k]);
     TT.mapview.setMarkers(markers);
@@ -2493,6 +2507,14 @@ window.TT = window.TT || {};
       TT.settings.mapStyle = b.dataset.style;
       TT.saveSettings();
       renderMap();
+    });
+    $('#m-bando').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-bando]');
+      if (!b) return;
+      // Apretar el que ya está encendido oculta todas las salidas.
+      Object.assign(TT.settings.mapLayers, b.classList.contains('active') ? { expmc: false, exscav: false, exshared: false, extransit: false } : BANDOS[b.dataset.bando]);
+      TT.saveSettings();
+      refreshMapMarkers();
     });
     $('#view-map .map-wrap').addEventListener('click', (e) => {
       const t = e.target.closest('[data-panel-toggle]');
@@ -3467,7 +3489,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 147;
+  const WEB_VERSION = 148;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 
