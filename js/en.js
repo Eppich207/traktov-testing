@@ -521,6 +521,7 @@ TT.en = {
   'Foto de otro lugar de la wiki{0}': 'Photo of another place on the wiki{0}',
   '📌 Es esta': '📌 This is it',
   '(de otro punto)': '(from another point)',
+  'Foto {0} de {1} · si no es la de este punto, pasa a la correcta': 'Photo {0} of {1} · if it isn\'t the one for this spot, switch to the right one',
   'Foto {0} de {1}{2} · la wiki no indica cuál es de este lugar': 'Photo {0} of {1}{2} · the wiki doesn\'t say which one is from this place',
   '· elegida para otro lugar': '· chosen for another place',
   'Objetivo hecho': 'Objective done',

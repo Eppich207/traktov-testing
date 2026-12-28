@@ -147,11 +147,25 @@ TT.wiki = (() => {
     return cands[Math.max(0, Math.min(i, cands.length - 1))];
   }
 
+  // Objetivos que la wiki numera en otro orden que el juego: cada uno usa la foto del otro.
+  // Cosas Pequeñas, Gran Ayuda (Woods): el segundo alijo está entre los pinos y el tercero, en la cueva
+  // de la montaña (comprobado con los objetos del juego en cada punto); la wiki los trae al revés.
+  const CRUZADAS = {
+    '5c10f94386f774227172c575': '5c10f94386f774227172c576',
+    '5c10f94386f774227172c576': '5c10f94386f774227172c575',
+  };
+
   // Elige la foto de la wiki que mejor corresponde a un objetivo: salta el mapa general y,
   // si la guía numera las ubicaciones ("1:", "2:"…), usa el número según el orden del objetivo.
   // `at` (opcional): el punto del mapa que se está mirando ({ cfg, map, p }); con él, en misiones de
   // varios mapas o zonas cada punto busca su propia foto.
   async function refFor(task, objective, at) {
+    const otro = CRUZADAS[objective.id] && task.objectives.find((o) => o.id === CRUZADAS[objective.id]);
+    if (otro) {
+      const z = (otro.zones || []).find((x) => x.pos);
+      objective = otro;
+      if (at && z) at = Object.assign({}, at, { p: z.pos });
+    }
     const r = await images(task);
     const light = (im) => im && Object.assign({}, im, { src: im.src.replace(/scale-to-width-down\/\d+/, 'scale-to-width-down/560') });
     // Guía por lugares: la última foto del bloque suele ser el punto exacto (las anteriores, el camino).

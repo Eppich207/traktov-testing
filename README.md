@@ -30,7 +30,7 @@ Son 14 mapas propios, dibujados piso por piso, incluido el búnker End of the Li
 - **Tu posición:** saca una captura en la partida y el mapa te muestra dónde estás, hacia dónde miras y qué objetivo tienes más cerca.
 - **Seguimiento:** deja a la vista solo tu zona y lista lo que tienes alrededor, con la distancia y la dirección («a tu izquierda», «atrás»).
 - **Pisos:** cambia de piso o de sótano. Lo que está en otro nivel se ve tenue y con una flecha.
-- **Misiones en el mapa:** cada objetivo con su ícono, su zona y una foto del lugar.
+- **Misiones en el mapa:** cada objetivo con su ícono, su zona y una foto del lugar. Si la foto no es la de ese punto, pasas a la correcta y la dejas fija.
 - **Qué llevar:** la lista de llaves, marcadores y objetos que piden tus misiones en ese mapa, para marcar mientras armas el inventario.
 - **Llaves y puertas:** qué llave abre cada puerta y dónde puede aparecer esa llave.
 - **Salidas y tránsitos:** de PMC, de Scav y compartidas (el botón **PMC / Scav**, sobre el mapa, deja a la vista las que te sirven en cada caso; si lo aprietas de nuevo, las oculta todas), con foto y con la palanca que hay que activar antes, si la tiene. En tu perfil de temporada, cada salida dice además qué pide: navegador GPS, ir sin mochila, no ser enemigo de la UNTAR, euros o esperar unos minutos.
@@ -158,7 +158,7 @@ Necesitas Windows 10 u 11 de 64 bits.
 2. Abre `Traktov.exe`.
 3. En **Sincronizar**, revisa que haya encontrado las carpetas del juego. Si no, elígelas con **Examinar**: [guía paso a paso](CONECTAR.md).
 
-**Mapas 3D (opcional, cerca de 920 MB):** sin ellos la app funciona igual, con el mapa por pisos y sin 3D ni rutas. Para tenerlos, baja `mapas-3d.zip` y descomprímelo en la misma carpeta de `Traktov.exe`. Tiene que quedar `mapa3d\datos` al lado del programa. Cada mapa es una carpeta: puedes borrar los que no uses y todo lo demás sigue igual.
+**Mapas 3D (opcional, cerca de 930 MB):** sin ellos la app funciona igual, con el mapa por pisos y sin 3D ni rutas. Para tenerlos, baja `mapas-3d.zip` y descomprímelo en la misma carpeta de `Traktov.exe`. Tiene que quedar `mapa3d\datos` al lado del programa. Cada mapa es una carpeta: puedes borrar los que no uses y todo lo demás sigue igual.
 
 **Avisos que puede mostrar Windows**
 - *«Windows protegió su PC»*: aparece porque el programa no tiene firma digital, que es de pago. Si lo bajaste de esta página, elige **Más información** y luego **Ejecutar de todas formas**. En cada versión publicamos la huella SHA-256 para que compruebes que el archivo es el original.
@@ -208,6 +208,7 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 **Map.** 14 maps of its own, drawn floor by floor, including the End of the Line bunker.
 - **Your position:** every in-game screenshot marks where you are and which way you are facing.
 - **Tracking:** shows only your area and lists what is around you, with distance and direction.
+- **Quests on the map:** each objective with its icon, its area and a photo of the place. If the photo is not the one for that spot, switch to the right one and keep it.
 - **What to bring:** the keys, markers and items your quests need on that map.
 - **Keys and doors:** which key opens each door, and where that key can spawn.
 - **Floors, legend, extracts, transits and item search:** show or hide each type of marker and find where an item can spawn. The **PMC / Scav** button above the map shows only the extracts you can use on each side; press it again to hide them all.
@@ -247,7 +248,7 @@ You need 64-bit Windows 10 or 11.
 2. Open `Traktov.exe`. Windows may warn you because the program has no paid digital signature: choose **More info**, then **Run anyway**. Each release lists its SHA-256 so you can check the file.
 3. In **Sync**, check that it found the game folders. If not, follow the [step-by-step guide](CONNECT.md).
 
-**3D maps and routes (optional, about 920 MB):** download `mapas-3d.zip` and unzip it into the same folder as `Traktov.exe`.
+**3D maps and routes (optional, about 930 MB):** download `mapas-3d.zip` and unzip it into the same folder as `Traktov.exe`.
 
 ### Is it safe?
 

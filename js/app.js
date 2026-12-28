@@ -1925,8 +1925,8 @@ window.TT = window.TT || {};
       const takenElsewhere = (im) => knownOther.includes(im.name) || Object.entries(picks()).some(([k, n]) => k !== spot.key && n === im.name);
       const rest = all.filter((im) => !mineList.some((k) => k.name === im.name));
       const list = [...mineList, ...rest.filter((im) => !takenElsewhere(im)), ...rest.filter(takenElsewhere)];
-      if (!list.length) return;
       const pickedAt = list.findIndex((im) => im.name === picks()[spot.key]);
+      if (!list.length || (spot.uno && !best && pickedAt < 0)) return;
       let i = pickedAt >= 0 ? pickedAt : Math.max(0, best && (!mineList.length || mineList.some((k) => k.name === best.name)) ? list.findIndex((im) => im.name === best.name) : 0);
       el.insertAdjacentHTML('afterbegin', `<div class="img-load pp-ref-wrap pp-car"><img class="pp-ref" alt="" referrerpolicy="no-referrer">
         ${list.length > 1 ? TX('<button class="car-btn car-prev" title="Foto anterior">‹</button><button class="car-btn car-next" title="Foto siguiente">›</button>') : ''}
@@ -1942,6 +1942,7 @@ window.TT = window.TT || {};
         if (picks()[spot.key] === im.name) note.innerHTML = TX('📌 Foto que elegiste para este lugar <button class="car-pick" data-unpick>Quitar</button>');
         else if (k >= 0 && known.sure) note.innerHTML = `📍 ${known.lugar ? esc(known.lugar) : TX`Lugar ${known.n}º de la wiki`}${more}`;
         else if (k >= 0) note.innerHTML = TX`Probablemente el lugar ${known.n}º de la wiki${more} <button class="car-pick" data-pick>📌 Confirmar</button>`;
+        else if (spot.uno) note.innerHTML = list.length > 1 ? TX`Foto ${i + 1} de ${list.length} · si no es la de este punto, pasa a la correcta <button class="car-pick" data-pick>📌 Es esta</button>` : '';
         else if (known) note.innerHTML = TX`Foto de otro lugar de la wiki${takenElsewhere(im) ? TX(' (de otro punto)') : ''} <button class="car-pick" data-pick>📌 Es esta</button>`;
         else note.innerHTML = TX`Foto ${i + 1} de ${list.length}${takenElsewhere(im) ? TX(' · elegida para otro lugar') : ''} · la wiki no indica cuál es de este lugar <button class="car-pick" data-pick>📌 Es esta</button>`;
       };
@@ -1967,7 +1968,8 @@ window.TT = window.TT || {};
 
   // Foto para el hover de un punto: la que el usuario fijó para ese lugar ("📌 Es esta") o la mejor de la wiki.
   async function spotRef(t, o, spot, at) {
-    const picked = spot && ((TT.progress.refPick || {})[o.id] || {})[spot.key];
+    const key = spot ? spot.key : at && at.p && at.p.join(',');
+    const picked = key && ((TT.progress.refPick || {})[o.id] || {})[key];
     if (picked) {
       const im = (await TT.wiki.photos(t)).find((x) => x.name === picked);
       if (im) return im;
@@ -1992,7 +1994,9 @@ window.TT = window.TT || {};
     });
     el.querySelector('[data-goto]').addEventListener('click', () => gotoTask(t.id));
     // Varios lugares (o varias zonas de un mismo objetivo): carrusel con las fotos para elegir la de este punto.
+    // Con un solo punto también se puede cambiar la foto, por si la wiki las numera en otro orden.
     if (t.wiki && spot && spot.key) spotPhotos(el, t, o, spot, at);
+    else if (t.wiki && at && at.p) spotPhotos(el, t, o, { key: at.p.join(','), uno: true }, at);
     else if (t.wiki) {
       TT.wiki.refFor(t, o, at).then((im) => {
         if (!im) return;
@@ -3489,7 +3493,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 148;
+  const WEB_VERSION = 149;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 

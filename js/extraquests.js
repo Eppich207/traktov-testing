@@ -20,20 +20,42 @@ TT.extraquests = (() => {
     {
       en: 'Lay the Cable', es: 'Tender el Cable', trader: 'peacekeeper', temporada: 2, prev: ['Peace Begins with Me'], exp: 13000,
       obj: [
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en las mesas junto al camión Ural del tránsito a Customs, en Interchange', at: [['interchange', [289.8, 22.5, 413.6]]] },
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en el almacén del campamento de la UNTAR al sur del centro comercial ULTRA, en Interchange', at: [['interchange', [-139.98, 22.8, 244.9]]] },
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la salida del puesto de control de la ONU, en Customs', at: [['customs', [-308.34, 0.71, -70.18]]] },
-        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la caseta del puesto de observación de la UNTAR, sobre la gasolinera nueva, en Customs', at: [['customs', [502.04, 16.27, 92.14]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en las mesas junto al camión Ural del tránsito a Customs, en Interchange (sirve una bombilla, un manojo de cables o una pila AA, por ejemplo)', at: [['interchange', [289.8, 22.5, 413.6]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en el almacén del campamento de la UNTAR al sur del centro comercial ULTRA, en Interchange (sirve una bombilla, un manojo de cables o una pila AA, por ejemplo)', at: [['interchange', [-139.98, 22.8, 244.9]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la salida del puesto de control de la ONU, en Customs (sirve una bombilla, un manojo de cables o una pila AA, por ejemplo)', at: [['customs', [-308.34, 0.71, -70.18]]] },
+        { t: 'plantItem', es: 'Esconde un objeto de electrónica o de energía en la caseta del puesto de observación de la UNTAR, sobre la gasolinera nueva, en Customs (sirve una bombilla, un manojo de cables o una pila AA, por ejemplo)', at: [['customs', [502.04, 16.27, 92.14]]] },
         { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
       ],
     },
     {
       en: 'Rerouting...', es: 'Cambio de Ruta...', trader: 'peacekeeper', map: 'woods', temporada: 2, prev: ['Lay the Cable'], exp: 14000,
       obj: [
-        { t: 'findQuestItem', es: 'Localiza y obtén los informes de inteligencia de la unidad móvil de la UNTAR en Woods', maps: ['woods'] },
+        { t: 'findQuestItem', any: true, es: 'Localiza y obtén los informes de inteligencia de la unidad móvil de la UNTAR en Woods (en las dos camionetas blancas de la ONU junto al Búnker Scav, al norte: mira el suelo alrededor, los asientos y los maleteros)', at: [['woods', [212.7, 25.6, -703.5]], ['woods', [211.6, 25.6, -711.7]]] },
         { t: 'giveQuestItem', es: 'Entrega los informes' },
         { t: 'shoot', es: 'Elimina a 10 objetivos cualquiera en Woods', n: 10, maps: ['woods'] },
         { t: 'other', es: 'No ataques a los oficiales de la UNTAR' },
+      ],
+    },
+    {
+      en: 'Decapitate the Hydra', es: 'Decapitar a la Hidra', trader: 'peacekeeper', temporada: 2, prev: ['Rerouting...'], exp: 35000,
+      obj: [{ t: 'shoot', es: 'Localiza y neutraliza a 3 jefes cualquiera', n: 3 }],
+    },
+    {
+      en: 'In and Out (UNTAR Control)', es: 'Entrar y Salir', trader: 'peacekeeper', map: 'reserve', temporada: 2, prev: ['Rerouting...'], exp: 35000,
+      obj: [
+        { t: 'plantItem', any: true, items: ['5d80cb3886f77440556dbf09', '5d95d6fa86f77424484aa5e9'], es: 'Esconde una llave RB-PSP1 o RB-PSP2 en los casilleros entre los almacenes PSP, en el búnker de Reserve', at: [['reserve', [86.3, -11.5, -118.5]], ['reserve', [89.1, -11.5, -106.9]]] },
+        { t: 'plantItem', items: ['5d80cb5686f77440545d1286', '5d95d6be86f77424444eb3a7'], es: 'Esconde una llave RB-PSV1 o RB-PSV2 en el montacargas amarillo cerca del almacén PSV2, en el búnker de Reserve', at: [['reserve', [43.0, -11.5, -132.2]]] },
+        { t: 'extract', es: 'Sobrevive y extrae de Reserve por la Salida a Woods (la del campo de minas, no el tránsito; pide encontrar en esa misma incursión el mapa del campo de minas)', at: [['reserve', [36.5, -6.0, -221.6]]] },
+      ],
+    },
+    {
+      en: 'Full Disclosure', es: 'Revelación Total', trader: 'peacekeeper', temporada: 2, prev: ['Decapitate the Hydra'], exp: 35000,
+      obj: [
+        { t: 'giveItem', es: 'Entrega 10 armas de Scav encontradas en incursión (que no sean de la UNTAR)', n: 10, fir: true },
+        { t: 'giveItem', es: 'Entrega 10 chalecos antibalas de Scav encontrados en incursión (que no sean de la UNTAR)', n: 10, fir: true },
+        { t: 'giveItem', es: 'Entrega 10 mochilas de Scav encontradas en incursión (que no sean de la UNTAR)', n: 10, fir: true },
+        { t: 'giveItem', es: 'Entrega 10 chalecos tácticos o portaplacas de Scav encontrados en incursión (que no sean de la UNTAR)', n: 10, fir: true },
+        { t: 'giveItem', es: 'Entrega 10 máscaras encontradas en incursión', n: 10, fir: true },
       ],
     },
     // Búnker End of the Line (parche 1.4.0.0), en todos los modos. Nombres en español de traducción propia.
@@ -475,6 +497,7 @@ TT.extraquests = (() => {
   ];
 
   // Texto en inglés de cada objetivo (de la wiki, en el mismo orden): sirve para elegir su foto de la guía.
+  // Después de « || » va la pista del lugar: se muestra, pero no cuenta al comparar con el texto de tarkov.dev.
   const EN = {
     'The Guiding Hand - Failed Retreat': ['Investigate the Woods transit area on Reserve', 'Investigate the first guard barracks on Reserve', 'Investigate the second guard barracks on Reserve'],
     'The Guiding Hand - Trails': ['Find the note at the transit to Shoreline on Lighthouse (on a body)', 'Find the note at the transit to Lighthouse on Woods (on a body)', 'Find the note at the transit to Reserve on Customs (on a body)'],
@@ -485,8 +508,11 @@ TT.extraquests = (() => {
     'The Guiding Hand - Invitation': ['Use the transit from Woods to End of the Line', 'Follow the symbols on End of the Line to the small room under the station control room', 'Find the last message on End of the Line: in that same room, on a pallet', 'Investigate the place where the prisoners were held on End of the Line', "Investigate Povodyr's room on End of the Line", 'Locate and obtain the Rostekhnadzor report on End of the Line: station control room, under a flipped table', 'Locate and obtain the tunnel map that gives direct access to the bunker', 'Hand over the report', 'Locate and obtain the internal TerraGroup data on End of the Line: station control room', 'Hand over the data'],
     'Junction Station': ['Find in raid the NODE-3 logistics hub invoices on End of the Line: at the bottom, on a locomotive next to the stairs up to the laboratory', 'Hand over the invoices'],
     'Peace Begins with Me': ['Eliminate 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse', 'Do not attack UNTAR officers'],
-    'Lay the Cable': ['Stash any Electronics or Energy Elements item at the tables near the Ural truck at the Customs transit on Interchange', 'Stash any Electronics or Energy Elements item in the storage area of the UNTAR camp south of ULTRA mall on Interchange', 'Stash any Electronics or Energy Elements item at the UN Checkpoint extract on Customs', 'Stash any Electronics or Energy Elements item in the shack at the UNTAR observation post above new gas station on Customs', 'Do not attack UNTAR officers'],
-    'Rerouting...': ["Locate and obtain the UNTAR mobile unit's intelligence reports on Woods", 'Hand over the item', 'Eliminate any 10 targets on Woods', 'Do not attack UNTAR officers'],
+    'Lay the Cable': ['Stash any Electronics or Energy Elements item at the tables near the Ural truck at the Customs transit on Interchange || (a light bulb, a bundle of wires or an AA battery will do, for example)', 'Stash any Electronics or Energy Elements item in the storage area of the UNTAR camp south of ULTRA mall on Interchange || (a light bulb, a bundle of wires or an AA battery will do, for example)', 'Stash any Electronics or Energy Elements item at the UN Checkpoint extract on Customs || (a light bulb, a bundle of wires or an AA battery will do, for example)', 'Stash any Electronics or Energy Elements item in the shack at the UNTAR observation post above new gas station on Customs || (a light bulb, a bundle of wires or an AA battery will do, for example)', 'Do not attack UNTAR officers'],
+    'Rerouting...': ["Locate and obtain the UNTAR mobile unit's intelligence reports on Woods || (at the two white UN SUVs next to the Scav Bunker, up north: check the ground around them, the seats and the trunks)", 'Hand over the item', 'Eliminate any 10 targets on Woods', 'Do not attack UNTAR officers'],
+    'Decapitate the Hydra': ['Locate and neutralize any 3 bosses'],
+    'In and Out (UNTAR Control)': ['Stash an RB-PSP1 key or RB-PSP2 key in the lockers between the PSP Warehouse on Reserve || (in the bunker)', 'Stash an RB-PSV1 key or RB-PSV2 key in the yellow forklift near the PSV2 Warehouse on Reserve || (in the bunker)', 'Survive and extract from Reserve through the Exit to Woods || (the one in the minefield, not the transit; you must find the Minefield map in that same raid)'],
+    'Full Disclosure': ['Hand over 10 found in raid Scav weapons (not associated with UNTAR)', 'Hand over 10 found in raid Scav body armors (not associated with UNTAR)', 'Hand over 10 found in raid Scav backpacks (not associated with UNTAR)', 'Hand over 10 found in raid Scav chest rigs or plate carriers (not associated with UNTAR)', 'Hand over 10 found in raid face masks'],
     'Uninvited Guests - Part 1': ['Locate and obtain the case with military equipment', 'Investigate the shack next to the sordi tower on Shoreline', 'Investigate the second floor of the weather station building on Shoreline', 'Investigate the hydroelectric power station on Shoreline', 'Bring the case with military equipment to the BTR Driver'],
     'Uninvited Guests - Part 2': ['Obtain and hand over the case with military equipment'],
     'Unanswered Calls': ["Stash Therapist's letter at the reception desk on the second floor of the TerraGroup office on Ground Zero", 'Extract from the location through the Nakatani Basement Stairs or Emercom Checkpoint exfil'],
@@ -560,7 +586,7 @@ TT.extraquests = (() => {
     const completar = (t, q, id) => {
       const objetivos = [];
       q.obj.forEach((o, i) => {
-        const en = ((EN[q.en] || [])[i] || '').toLowerCase();
+        const en = ((EN[q.en] || [])[i] || '').split(' || ')[0].toLowerCase();
         const obj = en && t.objectives.find((x) => (x.descEn || '').toLowerCase() === en);
         if (!obj) return;
         objetivos.push([`${id}-${i + 1}`, obj.id]);
@@ -596,8 +622,8 @@ TT.extraquests = (() => {
         neededKeys: [],
         objectives: q.obj.map((o, i) => {
           const maps = [...new Set([...(o.maps || []), ...(o.at || []).map((a) => a[0])])];
-          const obj = { id: `${id}-${i + 1}`, type: o.t, desc: (TX.en && (EN[q.en] || [])[i]) || o.es, descEn: (EN[q.en] || [])[i] || '', optional: !!o.opt, count: o.n || 0, fir: !!o.fir, maps: maps.flatMap(mapIds) };
-          if (o.item) obj.items = [o.item];
+          const obj = { id: `${id}-${i + 1}`, type: o.t, desc: (TX.en && ((EN[q.en] || [])[i] || '').replace(' || ', ' ')) || o.es, descEn: ((EN[q.en] || [])[i] || '').split(' || ')[0], optional: !!o.opt, count: o.n || 0, fir: !!o.fir, maps: maps.flatMap(mapIds) };
+          if (o.items || o.item) obj.items = o.items || [o.item];        // items: sirve cualquiera de esos
           return Object.assign(obj, lugares(o));
         }),
         historia: q.historia || null, // capítulo que la abre
