@@ -9,11 +9,13 @@ TT.balistica = (() => {
     Caliber366TKM: '.366 TKM', Caliber556x45NATO: '5.56x45', Caliber1143x23ACP: '.45 ACP', Caliber127x55: '12.7x55', Caliber127x99: '.50 BMG', Caliber23x75: '23x75',
     Caliber46x30: '4.6x30', Caliber545x39: '5.45x39', Caliber57x28: '5.7x28', Caliber762x25TT: '7.62x25 TT', Caliber762x35: '.300 Blackout', Caliber762x39: '7.62x39',
     Caliber762x51: '7.62x51', Caliber762x54R: '7.62x54R', Caliber86x70: '.338 LM', Caliber9x18PM: '9x18 PM', Caliber9x19PARA: '9x19', Caliber9x21: '9x21', Caliber9x39: '9x39',
-    Caliber20g: '20/70', Caliber12g: '12/70', Caliber9x33R: '.357 Magnum', Caliber68x51: '6.8x51', Caliber127x33: '.50 AE', Caliber93x64: '9.3x64', Caliber784x49: '.308 ME',
+    Caliber20g: '20/70', Caliber12g: '12/70', Caliber9x33R: '.357 Magnum', Caliber68x51: '6.8x51', Caliber127x33: '.50 AE', Caliber93x64: '9.3x64', Caliber784x49: '.308 ME', Caliber58x42: '5.8x42',
   };
   // Granadas, bengalas y cañones fijos: no se comparan contra blindaje.
   const FUERA = new Set(['Caliber30x29', 'Caliber40x46', 'Caliber127x108', 'Caliber26x75', 'Caliber40mmRU', 'Caliber20x1mm', 'Caliber725']);
   const PLACA_FIJA = '65649eb40bf0ed77b8044453';   // blindaje blando cosido al chaleco: no es un ítem que se consiga
+  // tarkov.dev manda la clave del material (MatAramid) sin su traducción.
+  const MATERIAL = () => ({ Aluminium: TX('Aluminio'), Aramid: TX('Aramida'), ArmoredSteel: TX('Acero blindado'), Ceramic: TX('Cerámica'), Combined: TX('Combinado'), Glass: TX('Vidrio'), Titan: TX('Titanio'), UHMWPE: TX('Polietileno') });
   const TIPO = { ItemPropertiesArmor: 'chaleco', ItemPropertiesChestRig: 'rig', ItemPropertiesHelmet: 'casco', ItemPropertiesArmorAttachment: 'accesorio', ItemPropertiesGlasses: 'gafas' };
 
   // raw: {data, t} de la lista de ítems. Devuelve {ammo, armor}.
@@ -34,11 +36,15 @@ TT.balistica = (() => {
           frag: num(p.fragmentationChance), rec: num(p.recoilModifier), acc: num(p.accuracyModifier), vel: num(p.initialSpeed), traz: !!p.tracer,
         }));
       } else if (TIPO[p.propertiesType] && num(p.class) > 0 && !(it.categories || []).includes(PLACA_FIJA)) {
-        const mat = mats[p.material] || {};
+        // Un chaleco es la suma de sus partes: las blandas, cada una con su material, y las placas, que se cambian.
+        // Los datos traen la clase y la durabilidad con las placas de fábrica, sin decir cuáles son: ahí no hay un material ni una durabilidad efectiva que valgan.
+        const partes = (p.armorSlots || []).filter((s) => s.durability), placas = (p.armorSlots || []).flatMap((s) => s.allowedPlates || []);
+        const ef = (dur, m) => num(dur) / ((mats[m] || {}).destructibility || Infinity);
         armor.push(Object.assign(base(), {
-          tipo: tipos.includes('armorPlate') ? 'placa' : TIPO[p.propertiesType], cl: num(p.class), dur: num(p.durability), mat: mat.name ? raw.t(mat.name) : p.material || '',
-          ef: mat.destructibility ? num(p.durability) / mat.destructibility : 0, blunt: num(p.bluntThroughput), kg: num(it.weight),
-          vel: num(p.speedPenalty), giro: num(p.turnPenalty), ergo: num(p.ergoPenalty), zonas: [...new Set((p.zones || []).map((z) => raw.t(z)))],
+          tipo: tipos.includes('armorPlate') ? 'placa' : TIPO[p.propertiesType], cl: num(p.class), dur: num(p.durability), mat: placas.length ? '' : p.material || '',
+          ef: placas.length ? 0 : partes.length ? partes.reduce((s, x) => s + ef(x.durability, x.armorMaterial), 0) : ef(p.durability, p.material),
+          placa: Math.max(0, ...placas.map((x) => num(((raw.data.items[x] || {}).properties || {}).class))), blunt: num(p.bluntThroughput), kg: num(it.weight),
+          vel: num(p.speedPenalty), giro: num(p.turnPenalty), ergo: num(p.ergoPenalty), zonas: [...new Set((p.zones || []).map((z) => raw.t(z).split(',')[0]))],   // «Thorax, Upper back» -> «Thorax»
         }));
       }
     }
@@ -58,7 +64,7 @@ TT.balistica = (() => {
   const V = { vista: 'ammo', cal: '', q: '', compra: false, dur: 100, contra: '', tipo: '', cl: '', orden: { ammo: ['cal', 1], armor: ['cl', -1] } };
   const TIPOS = () => [['chaleco', TX('Chalecos')], ['rig', TX('Chalecos con bolsillos')], ['casco', TX('Cascos y máscaras')], ['placa', TX('Placas')], ['accesorio', TX('Accesorios')], ['gafas', TX('Gafas')]];
   const entero = (n) => Math.round(n).toLocaleString(TX.local);
-  const pct = (v) => (v ? `${v > 0 ? '+' : ''}${Math.round(v * 100)}%` : '—');
+  const pct = (v) => (v ? `${v > 0 ? '+' : ''}${(v * 100).toLocaleString(TX.local, { maximumFractionDigits: 1 })}%` : '—');
   const nota = (v, menosEsMejor) => (!v ? '' : v < 0 === !!menosEsMejor ? 'bien' : 'mal');
   // Con mi nivel de lealtad y mis misiones: [comerciante, nivel, precio, misión]
   const puedo = (o) => TT.logic.traderLevel(o[0]) >= o[1] && (!o[3] || TT.progress.tasks[o[3]] === 'completed');
@@ -67,7 +73,7 @@ TT.balistica = (() => {
   function compraHtml(x) {
     const o = barata(x), t = o && TT.D.traders[o[0]], q = o && o[3] && TT.D.tasks[o[3]];
     if (o) return `<span class="${puedo(o) ? 'bien' : 'muted'}" title="${esc(q ? TX`Pide la misión «${q.name}»` : '')}">${esc(t ? t.name : '?')} ${o[1]}${q ? ' 🔒' : ''}</span> <small>${entero(o[2])} ₽</small>`;
-    return x.flea ? `${esc(TX('Mercado'))} <small>${entero(x.flea)} ₽</small>` : `<span class="muted">${esc(TX('No se vende'))}</span>`;
+    return x.flea ? `${esc(TX('Mercado'))} <small>${entero(x.flea)} ₽</small>` : `<span class="muted" title="${esc(TX('Ni comerciantes ni mercado: por trueque, fabricación o botín, si lo hay'))}">—</span>`;
   }
   const nivel = (p) => (p >= 90 ? 5 : p >= 70 ? 4 : p >= 40 ? 3 : p >= 15 ? 2 : p >= 1 ? 1 : 0);
   const celda = (p) => `<td class="bl-p p${nivel(p)}">${Math.round(p)}</td>`;
@@ -87,15 +93,15 @@ TT.balistica = (() => {
       ['vel', TX('Velocidad'), 'm/s', (x) => x.vel, (x) => `<td>${entero(x.vel)}</td>`],
       ['precio', TX('Dónde comprar'), TX('Comerciante y nivel de lealtad. En verde, lo que ya puedes comprar'), precio, (x) => `<td class="bl-c">${compraHtml(x)}</td>`],
     ];
-    const a = TT.D.ammo.find((x) => x.id === V.contra);
+    const a = TT.D.ammo.find((x) => x.id === V.contra), M = MATERIAL(), mat = (x) => (x.placa ? TX('Según la placa') : M[x.mat] || x.mat);
     return [
       ['n', TX('Blindaje'), '', (x) => x.n, (x) => quien(x)],
-      ['cl', TX('Clase'), '', (x) => x.cl, (x) => `<td><b>${x.cl}</b></td>`],
+      ['cl', TX('Clase'), TX('En los chalecos con placas, la clase es con las que trae de fábrica; fuera de la placa protege menos'), (x) => x.cl, (x) => `<td><b>${x.cl}</b>${x.placa ? ` <small class="muted">${esc(TX`placas hasta ${x.placa}`)}</small>` : ''}</td>`],
       ...(a ? [['contra', a.s || a.n, TX`Probabilidad (%) de que ${a.n} lo perfore con el primer disparo`, (x) => perfora(a.pen, x.cl, V.dur), (x) => celda(perfora(a.pen, x.cl, V.dur))]] : []),
       ['dur', TX('Durabilidad'), '', (x) => x.dur, (x) => `<td>${x.dur}</td>`],
-      ['ef', TX('Durabilidad efectiva'), TX('Durabilidad según lo que aguanta su material: sirve para comparar blindajes de la misma clase'), (x) => x.ef, (x) => `<td>${x.ef ? Math.round(x.ef) : '—'}</td>`],
-      ['mat', TX('Material'), '', (x) => x.mat, (x) => `<td>${esc(x.mat)}</td>`],
-      ['kg', TX('Peso'), '', (x) => x.kg, (x) => `<td>${x.kg.toLocaleString(TX.local, { maximumFractionDigits: 1 })} kg</td>`],
+      ['ef', TX('Durabilidad efectiva'), TX('Durabilidad según lo que aguanta su material: sirve para comparar blindajes de la misma clase. Con placas cambiables depende de la placa: búscalas en Placas'), (x) => x.ef, (x) => `<td>${x.ef ? Math.round(x.ef) : '—'}</td>`],
+      ['mat', TX('Material'), '', (x) => mat(x), (x) => `<td>${esc(mat(x))}</td>`],
+      ['kg', TX('Peso'), TX('Sin contar las placas'), (x) => x.kg, (x) => `<td>${x.kg.toLocaleString(TX.local, { maximumFractionDigits: 1 })} kg</td>`],
       ['vel', TX('Velocidad'), TX('Cuánto cambia tu velocidad al llevarlo'), (x) => x.vel, (x) => `<td class="${nota(x.vel)}">${pct(x.vel)}</td>`],
       ['giro', TX('Giro'), TX('Cuánto cambia la velocidad con que giras'), (x) => x.giro, (x) => `<td class="${nota(x.giro)}">${pct(x.giro)}</td>`],
       ['ergo', TX('Ergonomía'), '', (x) => x.ergo, (x) => `<td class="${nota(x.ergo)}">${pct(x.ergo)}</td>`],
