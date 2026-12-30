@@ -18,7 +18,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import config, folders, update
+from . import config, folders, raids, update
 from .events import bus
 from .items import db
 from .logs import watcher as log_watcher
@@ -89,7 +89,7 @@ def content_policy(root):
     return "; ".join([
         "default-src 'self'", "script-src 'self' " + " ".join([CDN + "leaflet/1.9.4/", CDN + "qrcodejs/1.0.0/"] + hashes),
         "style-src 'self' 'unsafe-inline' " + CDN + "leaflet/1.9.4/", "img-src 'self' data: blob: https:",
-        "connect-src 'self' blob: " + DATA_SITES, "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'",
+        "connect-src 'self' blob: {squad} " + DATA_SITES, "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'",
         "form-action 'none'", "frame-ancestors 'self'"])
 
 
@@ -133,7 +133,7 @@ def make_handler(root, port):
 
         def end_headers(self):
             self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Security-Policy", policy)
+            self.send_header("Content-Security-Policy", policy.replace("{squad}", config.squad_server()))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             if getattr(self, "_pair", False):   # celular que llega con la clave del QR: queda vinculado
@@ -252,11 +252,14 @@ def make_handler(root, port):
                 cfg = config.load()
                 cfg["shotsDirDefault"] = config.default_shots_dir()
                 cfg["logsDirDefault"] = folders.auto_logs(True) or ""
+                cfg["squadServer"], cfg["squadServerDefault"] = config.squad_server(), config.SQUAD_SERVER
                 return self._json(cfg)
             if path == "/api/update" and self._is_local():   # ¿hay una versión nueva publicada?
                 return self._json(update.state(web_version))
             if path == "/api/logs":
                 return self._json(log_watcher.snapshot())
+            if path == "/api/raids":   # historial de incursiones y sus recorridos (el celular también lo ve)
+                return self._json({"raids": raids.store.list()})
             if path == "/api/progress" and self._is_local():
                 mode = (parse_qs(urlparse(self.path).query).get("mode") or ["regular"])[0]
                 p = os.path.join(config.APP_DIR, f"progreso-{os.path.basename(mode)}.json")
@@ -404,6 +407,13 @@ def make_handler(root, port):
                     return self._json({"error": "JSON inválido"}, 400)
                 store["data"] = body
                 return self._json({"ok": True})
+            if path == "/api/raids":   # anotar el resultado, una nota o el mapa de una incursión, o sacarla del historial
+                try:
+                    req = json.loads(body)
+                    ok = raids.store.annotate(str(req["id"]), req)
+                except (ValueError, KeyError, TypeError):
+                    return self._json({"error": "JSON inválido"}, 400)
+                return self._json({"ok": True}) if ok else self._json({"error": "No existe"}, 404)
             if path == "/api/progress":
                 if page_version(self) < web_version:
                     return self._json({"error": "Página desactualizada: recárgala"}, 409)
@@ -435,11 +445,15 @@ def make_handler(root, port):
                 old_mode = cfg.get("mode", "regular")
                 if page_version(self) < web_version:
                     changes.pop("mode", None)  # una página vieja no cambia el modo
+                if "squadServer" in changes:
+                    changes["squadServer"] = config.squad_url(changes["squadServer"])
+                    if changes["squadServer"] is None:
+                        return self._json({"error": "Dirección inválida"}, 400)
                 folder_result = {}   # la carpeta equivocada se corrige sola y la página lo cuenta
                 for k in ("logsDir", "shotsDir"):
                     if k in changes:
                         changes[k], folder_result[k] = folders.resolve(k, str(changes[k] or ""))
-                for k in ("shotsDir", "logsDir", "cellPx", "mode", "hudStyle", "lang"):
+                for k in ("shotsDir", "logsDir", "cellPx", "mode", "hudStyle", "lang", "squadServer"):
                     if k in changes:
                         cfg[k] = changes[k]
                 config.save(cfg)

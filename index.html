@@ -17,6 +17,8 @@
       <button data-view="hideout">Hideout</button>
       <button data-view="items">Ítems</button>
       <button data-view="loot">Looteo</button>
+      <button data-view="ballistics">Balística</button>
+      <button data-view="raids" id="tab-raids" class="hidden">Incursiones</button>
       <button data-view="sync">Sincronizar <span id="sync-dot" class="dot"></span></button>
     </nav>
     <div class="profile">
@@ -162,12 +164,14 @@
         <button id="m-track" class="btn small" title="Seguimiento: muestra solo la zona donde estás y lo que tienes cerca"><span class="ic">🎯</span><span class="lbl">Seguimiento</span></button>
         <button id="m-fitall" class="btn small hidden" title="Ver el mapa completo"><span class="ic">⤢</span><span class="lbl">Ver todo</span></button>
         <button id="m-follow" class="btn small active hidden" title="El mapa sigue lo que hace el PC"><span class="ic">📡</span><span class="lbl">Siguiendo al PC</span></button>
+        <button id="m-escuadron-btn" class="btn small hidden" title="Escuadrón: ve a tus compañeros en el mapa"><span class="ic">👥</span><span class="lbl">Escuadrón</span></button>
         <button id="m-phone" class="btn small hidden" title="Ver este mapa en el celular">📱 Celular</button>
         <button id="m-ui-hide" class="btn small" title="Ocultar paneles (tecla H)"><span class="ic">👁</span><span class="lbl">Ocultar interfaz</span></button>
       </div>
       <div class="map-wrap">
         <div id="map" class="map"></div>
         <div id="m-pick-note" class="pick-note hidden"></div>
+        <div id="m-recorrido-nota" class="pick-note hidden"></div>
         <button id="m-ui-show" class="map-fab ui-show" title="Mostrar interfaz (tecla H)">☰ Mostrar interfaz</button>
         <div id="map-player" class="map-player hidden"></div>
         <div id="m-dock" class="dock">
@@ -176,6 +180,10 @@
             <div class="panel-body"><div id="m-floors" class="floor-list"></div>
               <div id="m-vista3d" class="seg seg-wide v3-btns hidden"><button data-v3="caminar" title="Recorrer el mapa a pie, desde donde estás o desde el centro de la vista">Caminar</button><button data-v3="arriba">Desde arriba</button><button data-v3="liviano" title="Sin sombras y con menos detalle, para tenerlo abierto mientras juegas">Liviano</button></div>
               <label id="m-only-floor-wrap" class="chk small floor-only" title="Oculta los íconos de los demás pisos (si no, se ven más tenues y con una flecha ▲▼)"><input id="m-only-floor" type="checkbox"> Mostrar solo los de este piso</label></div>
+          </div>
+          <div id="m-escuadron-panel" class="panel hidden" data-panel="escuadron">
+            <button class="panel-head" data-panel-toggle="escuadron"><span class="chev"></span>Escuadrón <span id="m-escuadron-n" class="ms-count"></span></button>
+            <div class="panel-body"><div id="m-escuadron"></div></div>
           </div>
           <div id="m-ruta-panel" class="panel panel-ruta hidden" data-panel="ruta">
             <button class="panel-head" data-panel-toggle="ruta"><span class="chev"></span>Ruta <span id="m-ruta-n" class="ms-count"></span></button>
@@ -308,6 +316,33 @@
       </div>
     </section>
 
+    <!-- BALÍSTICA -->
+    <section id="view-ballistics" class="view">
+      <div class="filters">
+        <div id="bl-vista" class="seg"><button data-bl="ammo">Munición</button><button data-bl="armor">Blindaje</button></div>
+        <select id="bl-cal" data-solo="ammo" aria-label="Calibre"></select>
+        <select id="bl-tipo" data-solo="armor" aria-label="Tipo de blindaje"></select>
+        <select id="bl-clase" data-solo="armor" aria-label="Clase"></select>
+        <select id="bl-contra" data-solo="armor" aria-label="Contra una munición"></select>
+        <input id="bl-q" type="search" placeholder="Buscar…" aria-label="Buscar">
+        <label class="chk" title="Según tu nivel de lealtad y tus misiones completadas"><input id="bl-compra" type="checkbox"> Solo lo que puedo comprar</label>
+        <label class="bl-dur" title="Cuánta durabilidad le queda al blindaje: gastado, se perfora más fácil">Durabilidad del blindaje <input id="bl-dur" type="range" min="10" max="100" step="5" value="100"><output id="bl-dur-n"></output></label>
+        <span id="bl-n" class="muted"></span>
+      </div>
+      <div id="bl-caja" class="bl-caja"><table id="bl-tabla" class="bl-tabla"></table>
+        <p class="muted small bl-pie">Los números de colores son la probabilidad (%) de perforar con el primer disparo. Son una estimación con la fórmula que publicó la comunidad: no cuenta la distancia, que le quita penetración a la bala. Datos: tarkov.dev.</p></div>
+    </section>
+
+    <!-- INCURSIONES -->
+    <section id="view-raids" class="view scroll">
+      <div class="in-wrap">
+        <div class="in-top"><h2>Incursiones</h2><select id="in-filtro" aria-label="Mapa"></select></div>
+        <div id="in-resumen" class="in-resumen"></div>
+        <p class="muted small">Mapa, hora y duración salen de los registros del juego, y el recorrido, de tus capturas. Si sobreviviste no queda anotado en ninguna parte: márcalo tú.</p>
+        <div id="in-lista"></div>
+      </div>
+    </section>
+
     <!-- SINCRONIZAR -->
     <section id="view-sync" class="view scroll">
       <div class="sync-wrap">
@@ -403,6 +438,7 @@
   <script src="js/store.js?v=150"></script>
   <script src="js/apoyo.js?v=150"></script>
   <script src="js/sugerencias.js?v=150"></script>
+  <script src="js/balistica.js?v=150"></script>
   <script src="js/data.js?v=150"></script>
   <script src="js/extraquests.js?v=150"></script>
   <script src="js/aldia.js?v=150"></script>
@@ -427,6 +463,8 @@
   <script src="js/palancas.js?v=150"></script>
   <script src="js/pvp.js?v=150"></script>
   <script src="js/ruta.js?v=150"></script>
+  <script src="js/incursiones.js?v=150"></script>
+  <script src="js/escuadron.js?v=150"></script>
   <script src="js/paneles.js?v=150"></script>
   <script src="js/llevar.js?v=150"></script>
   <script src="js/storyspots.js?v=150"></script>

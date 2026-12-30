@@ -1,5 +1,6 @@
 """Lee los logs que Tarkov escribe en su carpeta de instalación (solo lectura, como TarkovMonitor):
   - push-notifications: misiones aceptadas (10), falladas (11) y completadas (12), con el ID de la misión;
+    También avisa cuándo termina la incursión (UserMatchOver);
   - application: el mapa en el que entras. Lo dicen dos líneas: la carga del mapa ("scene preset path:maps/customs_preset.bundle"),
     que sale siempre, y la conexión al servidor ("Location: bigmap"), que falta en las partidas locales (PvE y práctica).
 La carpeta se detecta sola con el registro de Windows y las bibliotecas de Steam (o se elige en Sincronizar); ver folders.py."""
@@ -10,7 +11,7 @@ import re
 import threading
 import time
 
-from . import config, folders
+from . import config, folders, raids
 from .events import bus
 
 LINE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}\.\d{3})(?: [+-]\d{2}:\d{2})?\|[^|\n]*\|[^|\n]*\|(.*)$", re.M)
@@ -22,6 +23,12 @@ PRESETS = {
     "labyrinth": "Labyrinth", "lighthouse": "Lighthouse", "rezerv_base": "RezervBase", "sandbox": "Sandbox", "sandbox_high": "Sandbox_high",
     "sandbox_start": "Sandbox_start", "shopping_mall": "Interchange", "shoreline": "Shoreline", "woods": "Woods",
 }
+# Vida de una incursión en el registro application: carga el mapa, se crea en el servidor, empieza, y al volver al menú se
+# elige de nuevo el perfil. El nombre de esta última línea cambió entre versiones del juego.
+RAID_RE = re.compile(
+    r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})[^|\n]*\|[^\n]*?\|application\|(?:scene preset path:maps/(?P<load>\w+?)(?:_preset)?\.bundle"
+    r"|(?P<create>TRACE-NetworkGameCreate profileStatus[^\n]*)|(?P<start>GameStarted)|(?P<cancel>Network game matching (?:aborted|cancelled))"
+    r"|(?P<end>(?:Select(?:ed)?Profile|PrepareSelectedProfileLocally) ProfileId:))", re.M)
 # Cada sesión anota el modo elegido (y otra vez al cambiarlo en el menú). Los logs mezclan los
 # tres modos, así que cada misión se etiqueta con el modo activo en ese momento.
 MODE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})[^|\n]*\|[^|\n]*\|[^|\n]*\|[^|\n]*\|Session mode: (\w+)", re.M)
@@ -48,6 +55,7 @@ class LogWatcher(threading.Thread):
         self._modes = []      # (fecha y hora, modo) en orden
         self._offsets = {}
         self._keys = set()
+        self._raid_sessions = set()   # sesiones ya anunciadas al historial de incursiones
         self._lock = threading.Lock()
 
     def run(self):
@@ -65,7 +73,7 @@ class LogWatcher(threading.Thread):
     def _tick(self):
         folder = folders.logs_dir(config.load())
         if folder != self.folder:
-            self.folder, self._offsets, self._modes = folder, {}, []
+            self.folder, self._offsets, self._modes, self._raid_sessions = folder, {}, [], set()
             self.map = self.map_time = None
         if not folder or not os.path.isdir(folder):
             self.status = "No encontré la carpeta Logs de Tarkov. Elígela en Sincronizar."
@@ -75,8 +83,9 @@ class LogWatcher(threading.Thread):
                 f"Aquí no hay registros de Tarkov: {folder}. Elige la carpeta Logs, dentro de la del juego."
             return
         sessions = sorted((e for e in os.scandir(folder) if e.is_dir() and e.name.startswith("log_")), key=lambda e: folders.session_key(e.name))
-        new_events, new_map, map_ts, files = [], None, None, 0
+        new_events, new_map, map_ts, files, raid_events = [], None, None, 0, []
         for s in sessions:
+            steps = []   # (hora, tipo, datos) de esta sesión, de los dos registros
             for f in sorted(os.scandir(s.path), key=lambda e: e.name):
                 low = f.name.lower()
                 is_notif = "notifications" in low and low.endswith(".log")
@@ -103,6 +112,7 @@ class LogWatcher(threading.Thread):
                 text = chunk[: cut + 1].decode("utf-8", errors="replace")
                 if is_notif:
                     new_events += self._parse_notifications(text, self._mode_at)
+                    steps += self._parse_match_over(text)
                 else:
                     for m in MODE_RE.finditer(text):
                         mode = MODES.get(m.group(2).lower(), m.group(2).lower())
@@ -111,6 +121,18 @@ class LogWatcher(threading.Thread):
                         new_map = m.group(2) or PRESETS.get(m.group(1), m.group(1))
                         start = text.rfind("\n", 0, m.start()) + 1
                         map_ts = text[start:start + 19]
+                    steps += self._parse_raids(text)
+            if steps:
+                steps.sort(key=lambda e: e[0])
+                if s.name not in self._raid_sessions:
+                    self._raid_sessions.add(s.name)
+                    raid_events.append((_ms(steps[0][0]), "session", {}))
+                for ts, kind, data in steps:
+                    if kind in ("load", "create"):
+                        data["mode"] = self._mode_at(ts)
+                    raid_events.append((_ms(ts), kind, data))
+        if raid_events:
+            raids.store.feed(raid_events)
         with self._lock:
             fresh = [e for e in new_events if e["key"] not in self._keys]
             for e in fresh:
@@ -132,6 +154,36 @@ class LogWatcher(threading.Thread):
     def _mode_at(self, ts):
         i = bisect.bisect_right(self._modes, (ts, "~"))
         return self._modes[i - 1][1] if i else None
+
+    @staticmethod
+    def _parse_raids(text):
+        """Pasos de cada incursión en el registro application: [(fecha y hora, tipo, datos)]"""
+        out = []
+        for m in RAID_RE.finditer(text):
+            kind, data = m.lastgroup, {}
+            if kind == "load":
+                data = {"map": PRESETS.get(m.group("load"), m.group("load"))}
+            elif kind == "create":
+                line = m.group("create")
+                place, short = re.search(r"Location: ([^,\s']+)", line), re.search(r"shortId: (\w+)", line)
+                data = {"map": place and place.group(1), "short": short and short.group(1), "online": "RaidMode: Online" in line}
+            out.append((m.group(1), kind, data))
+        return out
+
+    @staticmethod
+    def _parse_match_over(text):
+        """Fin de la incursión según las notificaciones del juego."""
+        out = []
+        for m in LINE_RE.finditer(text):
+            if "Got notification | UserMatchOver" not in m.group(3):
+                continue
+            end = text.find("\n}", m.end())
+            try:
+                short = json.loads(text[m.end(): end + 2]).get("shortId") if end > 0 else None
+            except (ValueError, AttributeError):
+                short = None
+            out.append((f"{m.group(1)} {m.group(2)[:8]}", "end", {"short": short}))
+        return out
 
     @staticmethod
     def _parse_notifications(text, mode_at):

@@ -5,7 +5,7 @@ import re
 import threading
 import time
 
-from . import config, folders, logs
+from . import config, folders, logs, raids
 from .events import bus
 
 IMG_EXT = (".png", ".jpg", ".jpeg")  # Tarkov puede guardar las capturas en PNG o JPG
@@ -54,6 +54,7 @@ class ShotWatcher(threading.Thread):
             # Las capturas viejas no cuentan: solo las nuevas (si la carpeta recién apareció, todas lo son).
             if folder != self._missing:
                 self._seen = {e.name for e in os.scandir(folder) if e.name.lower().endswith(IMG_EXT)}
+                self._to_history(folder, self._seen)
             self._missing = None
             if folders.has_game_shots(folder):
                 self.status = f"Vigilando {folder}"
@@ -66,6 +67,7 @@ class ShotWatcher(threading.Thread):
             self.folder = None
             return
         fresh = sorted(e.name for e in os.scandir(self.folder) if e.name.lower().endswith(IMG_EXT) and e.name not in self._seen)
+        self._to_history(self.folder, fresh)
         for name in fresh:
             self._seen.add(name)
             shot = parse(name)
@@ -76,6 +78,13 @@ class ShotWatcher(threading.Thread):
                 bus.publish("position", shot)
             else:
                 bus.publish("menushot", {"name": name, "time": time.time() * 1000})
+
+    @staticmethod
+    def _to_history(folder, names):
+        """Las capturas de la partida, también las que ya estaban en la carpeta, forman el recorrido de cada incursión."""
+        shots = [(n, raids.shot_time(os.path.join(folder, n)), p["pos"]) for n in names for p in [parse(n)] if p]
+        if shots:
+            raids.store.add_shots(shots)
 
 
 watcher = ShotWatcher()

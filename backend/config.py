@@ -2,6 +2,7 @@
 import ctypes
 import json
 import os
+import re
 import secrets
 import sys
 import uuid
@@ -67,8 +68,8 @@ def load():
 
 
 def save(cfg):
-    global _lang
-    _lang = cfg.get("lang")
+    global _lang, _squad
+    _lang, _squad = cfg.get("lang"), squad_url(cfg.get("squadServer")) or SQUAD_SERVER
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
 
@@ -87,6 +88,29 @@ def tr(es, en):
         except AttributeError:
             _lang = "es"
     return en if _lang == "en" else es
+
+
+# Servidor del modo escuadrón (carpeta servidor-escuadron). Solo se usa si el jugador entra a un escuadrón.
+SQUAD_SERVER = "https://traktov.eppich.nl"
+SQUAD_RE = re.compile(r"https://[a-z0-9.-]+(:\d+)?|http://(localhost|127\.0\.0\.1|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(:\d+)?")
+_squad = None
+
+
+def squad_url(text):
+    """Dirección de un servidor de escuadrón, sin ruta. Vacía: el de siempre. None si no sirve (sin https solo vale en la red de casa)."""
+    text = str(text or "").strip().lower().rstrip("/")
+    if not text:
+        return ""
+    text = text if "://" in text else "https://" + text
+    return text if SQUAD_RE.fullmatch(text) else None
+
+
+def squad_server():
+    """La página solo puede conectarse a este servidor: va en la política de contenido."""
+    global _squad
+    if _squad is None:
+        _squad = squad_url(load().get("squadServer")) or SQUAD_SERVER
+    return _squad
 
 
 def phone_key():
