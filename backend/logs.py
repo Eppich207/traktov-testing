@@ -1,6 +1,7 @@
 """Lee los logs que Tarkov escribe en su carpeta de instalación (solo lectura, como TarkovMonitor):
   - push-notifications: misiones aceptadas (10), falladas (11) y completadas (12), con el ID de la misión;
-  - application: el mapa en el que entras ("Location: bigmap").
+  - application: el mapa en el que entras. Lo dicen dos líneas: la carga del mapa ("scene preset path:maps/customs_preset.bundle"),
+    que sale siempre, y la conexión al servidor ("Location: bigmap"), que falta en las partidas locales (PvE y práctica).
 La carpeta se detecta sola con el registro de Windows y las bibliotecas de Steam (o se elige en Sincronizar); ver folders.py."""
 import bisect
 import json
@@ -13,11 +14,26 @@ from . import config, folders
 from .events import bus
 
 LINE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}\.\d{3})(?: [+-]\d{2}:\d{2})?\|[^|\n]*\|[^|\n]*\|(.*)$", re.M)
-LOCATION_RE = re.compile(r"Location: ([^,\s']+)")
+MAP_RE = re.compile(r"scene preset path:maps/(\w+?)(?:_preset)?\.bundle|TRACE-NetworkGameCreate profileStatus[^\n]*?Location: ([^,\s']+)")
+# Nombre del archivo del mapa -> nombre interno. Uno que no esté aquí pasa tal cual (la página también prueba con el nombre parecido).
+PRESETS = {
+    "city": "TarkovStreets", "customs": "bigmap", "factory_day": "factory4_day", "factory_night": "factory4_night",
+    "factory_event": "factory_event", "icebreaker": "Icebreaker", "laboratory": "laboratory", "laboratory_event": "laboratory_event",
+    "labyrinth": "Labyrinth", "lighthouse": "Lighthouse", "rezerv_base": "RezervBase", "sandbox": "Sandbox", "sandbox_high": "Sandbox_high",
+    "sandbox_start": "Sandbox_start", "shopping_mall": "Interchange", "shoreline": "Shoreline", "woods": "Woods",
+}
 # Cada sesión anota el modo elegido (y otra vez al cambiarlo en el menú). Los logs mezclan los
 # tres modos, así que cada misión se etiqueta con el modo activo en ese momento.
 MODE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})[^|\n]*\|[^|\n]*\|[^|\n]*\|[^|\n]*\|Session mode: (\w+)", re.M)
 MODES = {"pvpseason": "pvp-season", "regular": "regular", "pve": "pve"}
+
+
+def _ms(ts):
+    """Hora local del registro («2026-12-28 02:15:31») en milisegundos. None si no se entiende."""
+    try:
+        return time.mktime(time.strptime(ts, "%Y-%m-%d %H:%M:%S")) * 1000
+    except (ValueError, OverflowError):
+        return None
 
 
 class LogWatcher(threading.Thread):
@@ -27,6 +43,7 @@ class LogWatcher(threading.Thread):
         self.folder = None
         self.events = []      # todas las misiones vistas: {key, task, type, dt}
         self.map = None       # nombre interno del último mapa
+        self.map_time = None  # cuándo empezó esa partida (ms)
         self.game_mode = None # modo del juego ahora (regular, pvp-season, pve)
         self._modes = []      # (fecha y hora, modo) en orden
         self._offsets = {}
@@ -43,12 +60,13 @@ class LogWatcher(threading.Thread):
 
     def snapshot(self):
         with self._lock:
-            return {"events": list(self.events), "map": self.map, "gameMode": self.game_mode, "folder": self.folder}
+            return {"events": list(self.events), "map": self.map, "mapTime": self.map_time, "gameMode": self.game_mode, "folder": self.folder}
 
     def _tick(self):
         folder = folders.logs_dir(config.load())
         if folder != self.folder:
             self.folder, self._offsets, self._modes = folder, {}, []
+            self.map = self.map_time = None
         if not folder or not os.path.isdir(folder):
             self.status = "No encontré la carpeta Logs de Tarkov. Elígela en Sincronizar."
             return
@@ -57,7 +75,7 @@ class LogWatcher(threading.Thread):
                 f"Aquí no hay registros de Tarkov: {folder}. Elige la carpeta Logs, dentro de la del juego."
             return
         sessions = sorted((e for e in os.scandir(folder) if e.is_dir() and e.name.startswith("log_")), key=lambda e: folders.session_key(e.name))
-        new_events, new_map, files = [], None, 0
+        new_events, new_map, map_ts, files = [], None, None, 0
         for s in sessions:
             for f in sorted(os.scandir(s.path), key=lambda e: e.name):
                 low = f.name.lower()
@@ -89,14 +107,17 @@ class LogWatcher(threading.Thread):
                     for m in MODE_RE.finditer(text):
                         mode = MODES.get(m.group(2).lower(), m.group(2).lower())
                         bisect.insort(self._modes, (m.group(1), mode))
-                    for m in LOCATION_RE.finditer(text):
-                        if "TRACE-NetworkGameCreate" in text[max(0, m.start() - 300): m.start()]:
-                            new_map = m.group(1)
+                    for m in MAP_RE.finditer(text):
+                        new_map = m.group(2) or PRESETS.get(m.group(1), m.group(1))
+                        start = text.rfind("\n", 0, m.start()) + 1
+                        map_ts = text[start:start + 19]
         with self._lock:
             fresh = [e for e in new_events if e["key"] not in self._keys]
             for e in fresh:
                 self._keys.add(e["key"])
                 self.events.append(e)
+            if new_map:
+                self.map_time = _ms(map_ts)
             if new_map and new_map != self.map:
                 self.map = new_map
                 bus.publish("map", {"nameId": new_map})

@@ -83,6 +83,8 @@ Optional: you can also paste an image there with <kbd>Ctrl</kbd> + <kbd>V</kbd>,
 | **There are no Tarkov logs here** | It is the wrong folder. Choose the game folder or the one named `Logs` |
 | **There are no logs … yet** | The folder is right. Open the game once |
 | **Watching…, but there are no game screenshots there** | It is another folder, such as the one Windows uses for its own screenshots. Choose the one in Documents: [step 3](#3-choose-the-screenshots-folder) |
+| **Those screenshots are not from the game** | You chose the folder Windows uses. Those don't carry your position: take one in raid with the in-game screenshot key |
+| **No screenshots yet** | The folder is right. Take one in raid with the in-game screenshot key |
 | **The folder … Screenshots doesn't exist** | Take a screenshot in the game. If nothing changes, choose it yourself: [step 3](#3-choose-the-screenshots-folder) |
 | **Watching…**, but your position doesn't appear | Check that the screenshot is new and was taken in raid with the in-game key |
 | You moved the game and it still reads the old folder | Choose the new one with **Browse…** |

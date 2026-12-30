@@ -449,7 +449,7 @@ def make_handler(root, port):
                     bus.publish("hudstyle", cfg["hudStyle"])
                 if cfg.get("mode", "regular") != old_mode:  # precios e ítems del modo nuevo
                     threading.Thread(target=db.load, args=(cfg["mode"],), daemon=True, name="items").start()
-                return self._json(dict(cfg, folders=folder_result))
+                return self._json(dict(cfg, folders=folder_result, shotsDirDefault=config.default_shots_dir()))
             return self._json({"error": "Ruta desconocida"}, 404)
 
     return Handler

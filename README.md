@@ -154,7 +154,7 @@ Battlestate Games no revisa ni aprueba este programa. Ningún programa externo p
 
 Necesitas Windows 10 u 11 de 64 bits.
 
-1. Baja `Traktov.zip` desde [Descargas](../../releases/latest) y descomprímelo donde quieras.
+1. Baja `Traktov.zip` desde [Descargas](../../releases/latest) y descomprímelo donde quieras. No uses el botón verde **Code**: eso baja el código fuente, y así no se ven los mapas.
 2. Abre `Traktov.exe`.
 3. En **Sincronizar**, revisa que haya encontrado las carpetas del juego. Si no, elígelas con **Examinar**: [guía paso a paso](CONECTAR.md).
 
@@ -191,9 +191,15 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 - Historia y fotos de referencia: [wiki de Escape from Tarkov](https://escapefromtarkov.fandom.com), con licencia CC BY-NC-SA.
 - Programas incluidos: Leaflet, three.js y QRCode.js.
 
-### Gracias por sus ideas · Thanks for the ideas
+### Apoyadores · Supporters
 
-- [ElenaRivilla](https://github.com/ElenaRivilla): cambio entre salidas de PMC y de Scav · switch between PMC and Scav extracts ([sugerencia 1](https://github.com/elatano/traktov/issues/1)).
+Gracias a quienes ayudan a mejorar Traktov con sus ideas y avisos. · Thanks to everyone who helps improve Traktov with ideas and reports.
+
+- [ElenaRivilla](https://github.com/ElenaRivilla): cambio entre salidas de PMC y de Scav · switch between PMC and Scav extracts ([1](https://github.com/elatano/traktov/issues/1)); mensaje claro al elegir la carpeta de capturas · clear message when choosing the screenshots folder ([4](https://github.com/elatano/traktov/issues/4)).
+- [Eppich207](https://github.com/Eppich207): posición en partidas PvE locales · position in local PvE raids ([2](https://github.com/elatano/traktov/issues/2)).
+- [Dammage46](https://github.com/Dammage46): aviso al abrir el código fuente en el navegador · warning when the source code is opened in the browser ([3](https://github.com/elatano/traktov/issues/3)).
+
+¿Te sirve Traktov? Deja una ⭐ en esta página: ayuda a que más gente lo encuentre. · Is Traktov useful to you? Leave a ⭐ on this page: it helps more people find it.
 
 ## English
 
@@ -244,7 +250,7 @@ Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ello
 
 You need 64-bit Windows 10 or 11.
 
-1. Download `Traktov.zip` from [Releases](../../releases/latest) and unzip it.
+1. Download `Traktov.zip` from [Releases](../../releases/latest) and unzip it. Don't use the green **Code** button: that is the source code, and maps won't show.
 2. Open `Traktov.exe`. Windows may warn you because the program has no paid digital signature: choose **More info**, then **Run anyway**. Each release lists its SHA-256 so you can check the file.
 3. In **Sync**, check that it found the game folders. If not, follow the [step-by-step guide](CONNECT.md).
 

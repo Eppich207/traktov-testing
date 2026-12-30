@@ -5,7 +5,7 @@ import re
 import threading
 import time
 
-from . import config, folders
+from . import config, folders, logs
 from .events import bus
 
 IMG_EXT = (".png", ".jpg", ".jpeg")  # Tarkov puede guardar las capturas en PNG o JPG
@@ -32,6 +32,7 @@ class ShotWatcher(threading.Thread):
         self.folder = None
         self.status = "Buscando la carpeta de capturas…"
         self._seen = set()
+        self._missing = None   # carpeta que todavía no existe: el juego la crea con la primera captura
 
     def run(self):
         while True:
@@ -48,12 +49,18 @@ class ShotWatcher(threading.Thread):
             self._seen = set()
             if not os.path.isdir(folder):
                 self.status = f"No existe la carpeta {folder} (haz una captura en el juego o elige otra)"
-                self.folder = None
+                self.folder, self._missing = None, folder
                 return
-            # Las capturas viejas no cuentan: solo las nuevas.
-            self._seen = {e.name for e in os.scandir(folder) if e.name.lower().endswith(IMG_EXT)}
-            self.status = f"Vigilando {folder}" if folders.find_shots(folder) else \
-                f"Vigilando {folder}, pero ahí no hay capturas del juego. Elige la carpeta Screenshots."
+            # Las capturas viejas no cuentan: solo las nuevas (si la carpeta recién apareció, todas lo son).
+            if folder != self._missing:
+                self._seen = {e.name for e in os.scandir(folder) if e.name.lower().endswith(IMG_EXT)}
+            self._missing = None
+            if folders.has_game_shots(folder):
+                self.status = f"Vigilando {folder}"
+            elif folders.find_shots(folder):
+                self.status = f"Vigilando {folder} · Todavía no hay capturas: saca una en la partida con la tecla de captura del juego."
+            else:
+                self.status = f"Vigilando {folder}, pero ahí no hay capturas del juego. Elige la carpeta Screenshots."
             return
         if not self.folder or not os.path.isdir(self.folder):
             self.folder = None
@@ -65,6 +72,7 @@ class ShotWatcher(threading.Thread):
             if shot or folders.GAME_SHOT_RE.match(name):
                 self.status = f"Vigilando {self.folder}"
             if shot:
+                shot["mapTime"] = logs.watcher.map_time   # para notar si el mapa anotado es de otra partida
                 bus.publish("position", shot)
             else:
                 bus.publish("menushot", {"name": name, "time": time.time() * 1000})

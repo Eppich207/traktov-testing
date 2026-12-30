@@ -180,9 +180,12 @@ def auto_logs(fresh=False):
 
 
 def logs_dir(cfg):
-    """Carpeta Logs en uso: la elegida o, si no hay o ya no existe (se movió el juego), la que se detecta."""
-    chosen = cfg.get("logsDir")
-    return chosen if chosen and os.path.isdir(chosen) else auto_logs() or chosen
+    """Carpeta Logs en uso: la elegida, salvo que ya no exista o que el juego instalado tenga una sesión más nueva
+    (al reinstalar o mover el juego puede quedar la carpeta vieja, con el último mapa de esa época)."""
+    chosen, auto = cfg.get("logsDir"), auto_logs()
+    if not chosen or not os.path.isdir(chosen):
+        return auto or chosen
+    return auto if auto and last_session(auto) > last_session(chosen) else chosen
 
 
 def resolve(kind, path):
@@ -190,6 +193,7 @@ def resolve(kind, path):
     "ok"     era la correcta
     "fixed"  no era, pero se encontró la correcta adentro o más arriba
     "auto"   ahí no hay nada del juego: se vuelve a la que se detecta sola ("" = automática)
+    "ajenas" tiene imágenes, pero no del juego (las capturas de Windows no traen la posición): se vuelve a la automática
     "bad"    ahí no hay nada del juego y tampoco se detecta otra: queda la elegida"""
     path = clean(path)
     if not path:
@@ -197,6 +201,8 @@ def resolve(kind, path):
     good = find_logs(path) if kind == "logsDir" else find_shots(path)
     if good:
         return good, "ok" if os.path.normcase(good) == os.path.normcase(path) else "fixed"
+    if kind == "shotsDir" and any(not d and n.lower().endswith((".png", ".jpg", ".jpeg")) for n, d in _names(path)):
+        return "", "ajenas"
     auto = auto_logs(True) if kind == "logsDir" else find_shots(config.default_shots_dir())
     return ("", "auto") if auto else (path, "bad")
 

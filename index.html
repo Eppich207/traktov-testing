@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Traktov</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==">
-  <link rel="stylesheet" href="css/app.css?v=149">
+  <link rel="stylesheet" href="css/app.css?v=150">
 </head>
 <body>
   <header class="topbar">
@@ -40,6 +40,10 @@
     <div id="loading-text">Cargando…</div>
   </div>
 
+  <div id="aviso-archivo" class="aviso-archivo hidden" role="alert">
+    <span>Abriste el código fuente en el navegador: así no se ven los mapas ni se lee el juego. Baja Traktov.zip, descomprímelo y abre Traktov.exe.</span>
+    <a class="btn small primary" href="https://github.com/elatano/traktov/releases/latest" target="_blank" rel="noopener">Bajar Traktov</a>
+  </div>
   <div id="aviso-temporada" class="aviso-temporada hidden" role="status">
     <span id="aviso-temporada-texto"></span>
     <button id="aviso-temporada-cero" class="btn primary">Empezar de cero</button>
@@ -382,7 +386,7 @@
         <div class="card">
           <h3>Acerca de Traktov</h3>
           <p>Proyecto hecho por fans, sin relación con Battlestate Games ni respaldo de ellos. Escape from Tarkov y su contenido pertenecen a Battlestate Games Limited.</p>
-          <p>Gracias por sus ideas: <a href="https://github.com/elatano/traktov/issues/1" target="_blank" rel="noopener">ElenaRivilla</a> <span>(cambio entre salidas de PMC y de Scav)</span>.</p>
+          <p>Apoyadores, gracias por ayudar a mejorarlo: <a href="https://github.com/elatano/traktov/issues/1" target="_blank" rel="noopener">ElenaRivilla</a> <span>(cambio entre salidas de PMC y de Scav, y aviso de la carpeta de capturas)</span>, <a href="https://github.com/elatano/traktov/issues/2" target="_blank" rel="noopener">Eppich207</a> <span>(posición en partidas PvE locales)</span>, <a href="https://github.com/elatano/traktov/issues/3" target="_blank" rel="noopener">Dammage46</a> <span>(aviso al abrir el código fuente)</span>.</p>
           <p>El programa no toca el juego: solo lee sus registros y tus capturas de pantalla. Tu progreso se queda en tu PC.</p>
           <p class="muted small">Datos, íconos y nombres de lugares: <a href="https://tarkov.dev" target="_blank" rel="noopener">tarkov.dev</a>. Historia y fotos de referencia: <a href="https://escapefromtarkov.fandom.com" target="_blank" rel="noopener">wiki de Escape from Tarkov</a> (<a href="https://www.fandom.com/licensing" target="_blank" rel="noopener">CC BY-NC-SA</a>). Programas incluidos: Leaflet, three.js y QRCode.js.</p>
         </div>
@@ -394,41 +398,41 @@
   <div id="modal" class="modal hidden"><div class="modal-box"><button class="modal-close" aria-label="Cerrar">×</button><div id="modal-body"></div></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="></script>
-  <script src="js/en.js?v=149"></script>
-  <script src="js/idioma.js?v=149"></script>
-  <script src="js/store.js?v=149"></script>
-  <script src="js/apoyo.js?v=149"></script>
-  <script src="js/sugerencias.js?v=149"></script>
-  <script src="js/data.js?v=149"></script>
-  <script src="js/extraquests.js?v=149"></script>
-  <script src="js/aldia.js?v=149"></script>
-  <script src="js/lealtad.js?v=149"></script>
-  <script src="js/questfix.js?v=149"></script>
-  <script src="js/spotphotos.js?v=149"></script>
-  <script src="js/logic.js?v=149"></script>
-  <script src="js/graph.js?v=149"></script>
-  <script src="js/icons.js?v=149"></script>
-  <script src="js/plano.js?v=149"></script>
-  <script src="js/mapview.js?v=149"></script>
-  <script src="js/mapas3d.js?v=149"></script>
-  <script src="js/mapswitch.js?v=149"></script>
-  <script src="js/gamesync.js?v=149"></script>
-  <script src="js/remote.js?v=149"></script>
-  <script src="js/actualizar.js?v=149"></script>
-  <script src="js/story.js?v=149"></script>
-  <script src="js/scanner.js?v=149"></script>
-  <script src="js/goals.js?v=149"></script>
-  <script src="js/wiki.js?v=149"></script>
-  <script src="js/salidas.js?v=149"></script>
-  <script src="js/palancas.js?v=149"></script>
-  <script src="js/pvp.js?v=149"></script>
-  <script src="js/ruta.js?v=149"></script>
-  <script src="js/paneles.js?v=149"></script>
-  <script src="js/llevar.js?v=149"></script>
-  <script src="js/storyspots.js?v=149"></script>
-  <script src="js/storyes.js?v=149"></script>
-  <script src="js/app.js?v=149"></script>
+  <script src="js/en.js?v=150"></script>
+  <script src="js/idioma.js?v=150"></script>
+  <script src="js/store.js?v=150"></script>
+  <script src="js/apoyo.js?v=150"></script>
+  <script src="js/sugerencias.js?v=150"></script>
+  <script src="js/data.js?v=150"></script>
+  <script src="js/extraquests.js?v=150"></script>
+  <script src="js/aldia.js?v=150"></script>
+  <script src="js/lealtad.js?v=150"></script>
+  <script src="js/questfix.js?v=150"></script>
+  <script src="js/spotphotos.js?v=150"></script>
+  <script src="js/logic.js?v=150"></script>
+  <script src="js/graph.js?v=150"></script>
+  <script src="js/icons.js?v=150"></script>
+  <script src="js/plano.js?v=150"></script>
+  <script src="js/mapview.js?v=150"></script>
+  <script src="js/mapas3d.js?v=150"></script>
+  <script src="js/mapswitch.js?v=150"></script>
+  <script src="js/gamesync.js?v=150"></script>
+  <script src="js/remote.js?v=150"></script>
+  <script src="js/actualizar.js?v=150"></script>
+  <script src="js/story.js?v=150"></script>
+  <script src="js/scanner.js?v=150"></script>
+  <script src="js/goals.js?v=150"></script>
+  <script src="js/wiki.js?v=150"></script>
+  <script src="js/salidas.js?v=150"></script>
+  <script src="js/palancas.js?v=150"></script>
+  <script src="js/pvp.js?v=150"></script>
+  <script src="js/ruta.js?v=150"></script>
+  <script src="js/paneles.js?v=150"></script>
+  <script src="js/llevar.js?v=150"></script>
+  <script src="js/storyspots.js?v=150"></script>
+  <script src="js/storyes.js?v=150"></script>
+  <script src="js/app.js?v=150"></script>
   <script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js"}}</script>
-  <script type="module" src="js/mapview3d.js?v=149"></script>
+  <script type="module" src="js/mapview3d.js?v=150"></script>
 </body>
 </html>

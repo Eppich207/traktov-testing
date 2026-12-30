@@ -83,6 +83,8 @@ Opcional: también puedes pegar ahí una imagen con <kbd>Ctrl</kbd> + <kbd>V</kb
 | **Aquí no hay registros de Tarkov** | Es la carpeta equivocada. Elige la del juego o la que se llama `Logs` |
 | **Todavía no hay registros** | La carpeta es la correcta. Abre el juego una vez |
 | **Vigilando…, pero ahí no hay capturas del juego** | Es otra carpeta, por ejemplo la de capturas de Windows. Elige la de Documentos: [paso 3](#3-elige-la-carpeta-de-capturas) |
+| **Esas capturas no son del juego** | Elegiste la carpeta de capturas de Windows. Esas no traen tu posición: saca una en la partida con la tecla de captura del juego |
+| **Todavía no hay capturas** | La carpeta es la correcta. Saca una en la partida con la tecla de captura del juego |
 | **No existe la carpeta… Screenshots** | Saca una captura en el juego. Si sigue igual, elígela a mano: [paso 3](#3-elige-la-carpeta-de-capturas) |
 | **Vigilando…**, pero no aparece tu posición | Revisa que la captura sea nueva y que la hayas sacado en la partida con la tecla del juego |
 | Moviste el juego y sigue leyendo la carpeta vieja | Elige la nueva con **Examinar…** |

@@ -2365,10 +2365,19 @@ window.TT = window.TT || {};
     setTimeout(() => TT.mapview.focusObjective(o.id), 50);
   }
 
+  // El último mapa del registro empezó hace más de 2 horas: la captura es de otra partida que el registro no tiene.
+  function mapaViejo() {
+    const s = TT.sync.state.lastShot;
+    return !!(s && s.mapTime && s.time - s.mapTime > 2 * 3600e3);
+  }
+
   function shotMapConfig() {
     const nameId = TT.sync.state.currentMapNameId;
-    if (!nameId) return null;
-    const m = Object.values(TT.D.maps).find((x) => x.nameId === nameId);
+    if (!nameId || mapaViejo()) return null;
+    const maps = Object.values(TT.D.maps), llano = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    // Los mapas de evento (factory_event, laboratory_event) son el mismo lugar; uno nuevo se busca por el nombre parecido.
+    const id = { factory_event: 'factory4_day', laboratory_event: 'laboratory' }[nameId] || nameId;
+    const m = maps.find((x) => x.nameId === id) || maps.find((x) => llano(x.nameId) === llano(id) || llano(x.normalizedName) === llano(id));
     return m ? L.configForMapId(m.id) : null;
   }
 
@@ -2413,7 +2422,8 @@ window.TT = window.TT || {};
       const d = Math.hypot(lb.position[0] - shot.pos[0], lb.position[1] - shot.pos[2]);
       if (d < zd) { zd = d; zone = lb.text; }
     }
-    const head = `📍 ${zone && zd < 110 ? TX`Estás en <b>${esc(zone)}</b> · ` : ''}${shot.time.toLocaleTimeString(TX.local)}`;
+    const duda = shotCfg ? '' : TX('⚠ No sé en qué mapa estás: uso el que tienes abierto. Elígelo arriba y revisa la carpeta Logs en Sincronizar.') + '<br>';
+    const head = duda + `📍 ${zone && zd < 110 ? TX`Estás en <b>${esc(zone)}</b> · ` : ''}${shot.time.toLocaleTimeString(TX.local)}`;
     if (track) {
       const close = list.filter((x) => x.d <= R * 1.3).slice(0, 5);
       box.innerHTML = head + (close.length
@@ -3493,7 +3503,7 @@ window.TT = window.TT || {};
   // Eventos en vivo del programa de escritorio (PC y celular).
   // Versión de la página: el programa rechaza el progreso de páginas más viejas (por ejemplo una
   // pestaña olvidada en el navegador) y las páginas se recargan solas cuando hay una versión nueva.
-  const WEB_VERSION = 149;
+  const WEB_VERSION = 150;
   TT.version = WEB_VERSION;
   const progressUrl = (mode) => `/api/progress?mode=${encodeURIComponent(mode)}&v=${WEB_VERSION}`;
 
@@ -3539,6 +3549,7 @@ window.TT = window.TT || {};
       if (r.logsDir === 'bad') notas.push(TX('En esa carpeta no hay registros de Tarkov. Elige la que se llama Logs, dentro de la del juego.'));
       if (r.shotsDir === 'fixed') notas.push(TX`Esa no era la carpeta de capturas, pero la encontré: ${cfg.shotsDir}`);
       if (r.shotsDir === 'auto') notas.push(TX('En esa carpeta no hay capturas del juego. Uso la que encontré sola.'));
+      if (r.shotsDir === 'ajenas') notas.push(TX`Esas capturas no son del juego y no traen tu posición. Sácalas en la partida con la tecla de captura del juego (Impr Pant, o la que tengas puesta en Controles): Traktov las busca en ${cfg.shotsDirDefault}`);
       if (r.shotsDir === 'bad') notas.push(TX('En esa carpeta no hay capturas del juego. Elige Screenshots: está en Documentos, dentro de Escape From Tarkov.'));
       $('#s-logs-dir').value = cfg.logsDir || '';
       $('#s-shots-dir').value = cfg.shotsDir || '';
@@ -3652,7 +3663,7 @@ window.TT = window.TT || {};
       mapKey: TT.settings.mapKey,
       floor: TT.mapview.getFloor(),
       currentMapNameId: TT.sync.state.currentMapNameId,
-      shot: shot ? { pos: shot.pos, rot: shot.rot, name: shot.name, time: shot.time.getTime() } : null,
+      shot: shot ? { pos: shot.pos, rot: shot.rot, name: shot.name, time: shot.time.getTime(), mapTime: shot.mapTime } : null,
       progress: { level: p.level, faction: p.faction, traders: p.traders, tasks: p.tasks, objectives: p.objectives, hideout: p.hideout, owned: p.owned, story: p.story },
       settings: { mapOnlyActive: TT.settings.mapOnlyActive, mapShowDone: TT.settings.mapShowDone, mapTrader: TT.settings.mapTrader, hiddenTasks: TT.settings.hiddenTasks || [] },
     };
@@ -3743,6 +3754,8 @@ window.TT = window.TT || {};
 
   async function main() {
     if (TT.remote.isRemote) return mainRemote();
+    // Abierto como archivo (index.html del código fuente): el navegador bloquea los mapas y no hay lectura automática.
+    if (location.protocol === 'file:') $('#aviso-archivo').classList.remove('hidden');
     TT.loadProgress();
     bindProfile(); bindPmc(); bindQuests(); bindMap(); bindHideout(); bindItems(); bindSync(); bindModal();
     renderProfile();

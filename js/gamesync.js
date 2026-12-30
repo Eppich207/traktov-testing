@@ -105,6 +105,13 @@ TT.sync = (() => {
     return true;
   }
 
+  // Archivo del mapa -> nombre interno (la misma lista que backend/logs.py).
+  const PRESETS = {
+    city: 'TarkovStreets', customs: 'bigmap', factory_day: 'factory4_day', factory_night: 'factory4_night', icebreaker: 'Icebreaker',
+    labyrinth: 'Labyrinth', lighthouse: 'Lighthouse', rezerv_base: 'RezervBase', sandbox: 'Sandbox', sandbox_high: 'Sandbox_high',
+    sandbox_start: 'Sandbox_start', shopping_mall: 'Interchange', shoreline: 'Shoreline', woods: 'Woods',
+  };
+
   function parseChunk(text, isNotifications) {
     let changed = false;
     let mapChanged = false;
@@ -124,10 +131,13 @@ TT.sync = (() => {
           const msg = json.message || {};
           if (msg.type >= 10 && msg.type <= 12 && applyTaskEvent(msg, m[1] + ' ' + m[2])) changed = true;
         } catch (e) { /* bloque incompleto o con otro formato */ }
-      } else if (!isNotifications && line.includes('TRACE-NetworkGameCreate profileStatus')) {
-        const loc = /Location: ([^,]+)/.exec(line);
-        if (loc && loc[1] !== state.currentMapNameId) {
-          state.currentMapNameId = loc[1].trim();
+      } else if (!isNotifications) {
+        // La carga del mapa sale siempre; la conexión al servidor falta en las partidas locales (PvE y práctica).
+        const p = /scene preset path:maps\/(\w+?)(?:_preset)?\.bundle/.exec(line);
+        const loc = p || (line.includes('TRACE-NetworkGameCreate profileStatus') && /Location: ([^,\s']+)/.exec(line));
+        const id = p ? PRESETS[p[1]] || p[1] : loc && loc[1];
+        if (id && id !== state.currentMapNameId) {
+          state.currentMapNameId = id;
           mapChanged = true;
         }
       }
