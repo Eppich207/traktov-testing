@@ -564,6 +564,49 @@ function setPlayer(p, q, label, opts) {
   }
 }
 
+// ---------------------------------------------------------------- recorrido de una incursión y escuadrón (ver mapview.js)
+let recorrido = null, recorridoIts = [], recorridoLinea = null, escuadron = [], escuadronIts = [];
+const lineaRecorrido = new THREE.LineBasicMaterial({ color: '#ff9d5c', transparent: true, opacity: 0.9, depthTest: false, toneMapped: false, fog: false });
+function setTrail(R, ver) { recorrido = R; ponerRecorrido(ver); }
+function borrarRecorrido() {
+  removeItems(recorridoIts); recorridoIts = [];
+  if (recorridoLinea) { if (scene) scene.remove(recorridoLinea); recorridoLinea.geometry.dispose(); recorridoLinea = null; }
+}
+function ponerRecorrido(ver) {
+  borrarRecorrido();
+  if (!cfg || !real || !scene) return;
+  if (recorrido && recorrido.length) {
+    if (!real.lista()) { if (ver) espera.push(() => ponerRecorrido(true)); return; }
+    recorridoLinea = new THREE.Line(new THREE.BufferGeometry().setFromPoints(recorrido.map((x) => worldOf(x.p))), lineaRecorrido);
+    recorridoLinea.renderOrder = 38;
+    scene.add(recorridoLinea);
+    recorridoIts = recorrido.map((x) => {
+      const el = document.createElement('div');
+      el.innerHTML = `<i class="rec-n">${x.n}</i>`; el.title = x.texto; el.style.zIndex = '5000'; el.style.pointerEvents = 'auto';
+      return addItem(el, worldOf(x.p), 9, 9);
+    });
+    if (ver) framePoints(recorrido.map((x) => x.p));
+  }
+  render();
+}
+function setSquad(E) {
+  escuadron = E || [];
+  removeItems(escuadronIts); escuadronIts = [];
+  if (!cfg || !real || !real.lista()) return;
+  escuadronIts = escuadron.map((c) => {
+    const el = document.createElement('div');
+    el.innerHTML = `<div class="mk-player mk-esc${c.viejo ? ' viejo' : ''}" style="--c:${c.color}"><div class="mk-player-arrow"></div><b>${c.nombre}</b></div>`;
+    el.style.zIndex = '5900';
+    let arrow = null;
+    if (c.rot) {
+      const [qx, qy, qz, qw] = c.rot;
+      arrow = worldOf([c.p[0] + 20 * (qx * qz + qw * qy), c.p[1], c.p[2] + 10 * (1 - 2 * (qx * qx + qy * qy))]);
+    } else el.querySelector('.mk-player-arrow').style.display = 'none';
+    return addItem(el, worldOf(c.p), 18, 18, { arrow });
+  });
+  render();
+}
+
 // ---------------------------------------------------------------- marcar a mano
 let pickCb = null;
 const onPickKey = (e) => { if (e.key === 'Escape') cancelPick(); };
@@ -670,6 +713,8 @@ function abrirReal(c, info) {
       document.dispatchEvent(new Event('tt-mapa-modo'));
       if (currentFloor) setFloor(currentFloor);
       if (ultimoYo) setPlayer(...ultimoYo);
+      ponerRecorrido();
+      setSquad(escuadron);
       for (const f of espera.splice(0)) f();
     }),
     // Sin los datos del mapa (o si algo falla al abrirlo) queda el plano abstracto.
@@ -685,7 +730,7 @@ function abrirReal(c, info) {
 function cerrarReal() {
   if (!real) return;
   const m = real;
-  borrarZonas(); mapaListo = false;
+  borrarZonas(); borrarRecorrido(); recorrido = null; escuadron = []; escuadronIts = []; mapaListo = false;
   removeItems(lugares.concat(numeros)); lugares = []; numeros = [];
   real = null; realKey = ''; ultimoYo = null; espera = [];
   root.classList.remove('caminando');
@@ -729,5 +774,5 @@ function fit() { if (real) real.verTodo(); }
 const currentConfig = () => cfg;
 const getFloor = () => currentFloor;
 
-T.mapview3d = { show, setFloor, setMarkers, setLabels, setZonas, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, real: () => (real ? fachada : null) };
+T.mapview3d = { show, setFloor, setMarkers, setLabels, setZonas, setTrail, setSquad, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, real: () => (real ? fachada : null) };
 document.dispatchEvent(new Event('tt-3d-ready'));

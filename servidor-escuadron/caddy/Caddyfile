@@ -1,0 +1,26 @@
+{
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+
+	# Mantiene el registro DNS apuntando a la IP de esta conexión.
+	dynamic_dns {
+		provider cloudflare {env.CLOUDFLARE_API_TOKEN}
+		domains {
+			{$DOMAIN:eppich.nl} {$SUBDOMAIN:traktov}
+		}
+		versions ipv4
+		check_interval 5m
+	}
+
+	# Con la nube naranja de Cloudflare, la IP de cada jugador llega en esta cabecera.
+	servers {
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22
+		client_ip_headers CF-Connecting-IP X-Forwarded-For
+	}
+}
+
+{$SUBDOMAIN:traktov}.{$DOMAIN:eppich.nl} {
+	reverse_proxy relay:8790 {
+		header_up X-Real-Ip {client_ip}
+		flush_interval -1
+	}
+}

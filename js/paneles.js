@@ -1,11 +1,11 @@
-// Ventanas del mapa que se arrastran: Pisos, Ruta, Qué llevar y Misiones salen de la columna derecha y quedan
+// Ventanas del mapa que se arrastran: Pisos, Escuadrón, Ruta, Qué llevar y Misiones salen de la columna derecha y quedan
 // donde las suelten; el cartel de posición también se mueve. La Leyenda tiene su propio arrastre en app.js.
 // Todas cambian de tamaño desde sus bordes (doble clic en un borde: tamaño original).
 // Posiciones y tamaños se guardan, y una ventana nunca queda fuera del área del mapa.
 window.TT = window.TT || {};
 TT.paneles = (() => {
   const $ = (s) => document.querySelector(s);
-  const ORDEN = ['floors', 'ruta', 'pack', 'quests'];
+  const ORDEN = ['floors', 'escuadron', 'ruta', 'pack', 'quests'];
   const MARGEN = 6, MINIMO = 270;
   let zona, columna, sueltos, cartel, arrastre = null, frente = 1, sinClic = false;
   const TIRADORES = ['o', 'e', 's', 'so', 'se'].map((l) => TX`<i class="pz pz-${l}" data-pz="${l}" title="Arrastra para cambiar el tamaño · doble clic: tamaño original"></i>`).join('');

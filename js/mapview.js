@@ -67,7 +67,7 @@ TT.mapview = (() => {
     clearHighlight();
     // Si se cambia de mapa en medio de un acercamiento, Leaflet seguiría animando un mapa que ya no existe.
     if (map) { map.stop(); map._animatingZoom = false; map.remove(); }
-    capaZonas = null; map = null; baseLayer = null; currentFloor = ''; plano = null; ultimas = []; ultimoYo = null;
+    capaZonas = capaRecorrido = capaEscuadron = null; map = null; baseLayer = null; currentFloor = ''; plano = null; ultimas = []; ultimoYo = null;
   }
 
   // Icebreaker: la imagen de tarkov.dev no calza con su propia transformación (el barco dibujado
@@ -619,6 +619,41 @@ TT.mapview = (() => {
     }
   }
 
+  // Recorrido de una incursión: las capturas en orden, unidas por rectas (entre una y otra no se sabe el camino).
+  // R: [{p, n, texto}]. ver: encuadra todo el recorrido (al abrirlo desde el historial).
+  let capaRecorrido = null;
+  function setTrail(R, ver) {
+    if (!map) return;
+    if (capaRecorrido) capaRecorrido.remove();
+    capaRecorrido = L.layerGroup().addTo(map);
+    if (!R || !R.length) return;
+    L.polyline(R.map((x) => pos(x.p)), { color: '#ff9d5c', weight: 3, opacity: 0.85, dashArray: '2 7', interactive: false }).addTo(capaRecorrido);
+    for (const x of R) {
+      L.marker(pos(x.p), { zIndexOffset: 500, icon: L.divIcon({ className: '', html: `<i class="rec-n">${x.n}</i>`, iconSize: [18, 18], iconAnchor: [9, 9] }) })
+        .bindTooltip(x.texto, { direction: 'top', offset: [0, -8] }).addTo(capaRecorrido);
+    }
+    if (ver) map.fitBounds(L.latLngBounds(R.map((x) => pos(x.p))).pad(0.3), { maxZoom: cfg.maxZoom - 1 });
+  }
+
+  // Compañeros de escuadrón: [{p, rot, color, nombre (HTML ya escapado), viejo}]
+  let capaEscuadron = null;
+  function setSquad(E) {
+    if (!map) return;
+    if (capaEscuadron) capaEscuadron.remove();
+    capaEscuadron = L.layerGroup().addTo(map);
+    for (const c of E || []) {
+      const ll = L.latLng(pos(c.p));
+      let giro = '';
+      if (c.rot) {
+        const [qx, qy, qz, qw] = c.rot, fx = 2 * (qx * qz + qw * qy), fz = 1 - 2 * (qx * qx + qy * qy);
+        const a = map.project(ll, 0), b = map.project(L.latLng(c.p[2] + fz * 10, c.p[0] + fx * 10), 0);
+        giro = `transform:rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI}deg)`;
+      }
+      L.marker(ll, { interactive: false, zIndexOffset: 900, icon: L.divIcon({ className: '', iconSize: [36, 36], iconAnchor: [18, 18],
+        html: `<div class="mk-player mk-esc${c.viejo ? ' viejo' : ''}" style="--c:${c.color}"><div class="mk-player-arrow" style="${giro || 'display:none'}"></div><b>${c.nombre}</b></div>` }) }).addTo(capaEscuadron);
+    }
+  }
+
   // Nombres de zonas del mapa (Dorms, Big Red…), sacados de la configuración de tarkov.dev.
   function setLabels(show) {
     if (!map) return;
@@ -759,5 +794,5 @@ TT.mapview = (() => {
   // Para ubicar puntos desde una captura del propio mapa: píxel del contenedor -> posición del juego.
   const pointToGame = (x, y) => (map ? gamePos(map.containerPointToLatLng([x, y])) : null);
 
-  return { show, setFloor, setMarkers, setLabels, setZonas, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, fixConfig };
+  return { show, setFloor, setMarkers, setLabels, setZonas, setTrail, setSquad, floorBadge, focusObjective, highlight, clearHighlight, setPlayer, invalidate, fit, floorFor, currentConfig, getFloor, pick, cancelPick, pointToGame, destroy, fixConfig };
 })();

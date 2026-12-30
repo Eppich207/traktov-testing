@@ -96,6 +96,8 @@ window.TT = window.TT || {};
     renderMapButtons();
     if (currentView === 'map') renderMap();
     renderSync();
+    TT.balistica.pintar();
+    TT.incursiones.pintar();
   }
 
   // ---------- Perfil ----------
@@ -609,6 +611,7 @@ window.TT = window.TT || {};
     renderItems();
     renderMapButtons();
     if (currentView === 'map') refreshMapMarkers();
+    TT.balistica.pintar();
   }
 
   function gotoTask(taskId) {
@@ -1005,9 +1008,9 @@ window.TT = window.TT || {};
     { id: 'mechanics', title: TX('Llaves y mecanismos'), keys: ['keyspawn', 'lock', 'switch'] },
     { id: 'other', title: TX('Peligros y otros'), keys: ['cerrada', 'minefield', 'stationary', 'btr'] },
     { id: 'pvp', title: TX('Zonas de PvP'), keys: ['pvp'] },
-    { id: 'map', title: TX('Mapa'), keys: ['labels'] },
+    { id: 'map', title: TX('Mapa'), keys: ['trail', 'labels'] },
   ];
-  const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, pvp: true, story: true, keyspawn: true, cerrada: true };
+  const LAYER_DEFAULTS = { q_visit: true, q_mark: true, q_plant: true, q_item: true, q_kill: true, q_other: true, expmc: true, exshared: true, extransit: true, labels: true, trail: true, pvp: true, story: true, keyspawn: true, cerrada: true };
   const GROUP_COLLAPSED_DEFAULT = { containers: true, mechanics: true, other: true, spawns: true, pvp: true };
   const layerOn = (k) => (k in TT.settings.mapLayers ? !!TT.settings.mapLayers[k] : k.startsWith('h:') || k.startsWith('st:') ? true : !!LAYER_DEFAULTS[k]);
   // Botón PMC / Scav: prende de una vez las salidas que sirven para cada uno. Si el jugador las combinó a mano en la leyenda, no se marca ninguno.
@@ -1735,7 +1738,7 @@ window.TT = window.TT || {};
       const keys = groupKeys(g, containerKeys);
       // Ítems buscados: siempre visible (con el botón para agregar), aunque en este mapa no salgan.
       const isHunt = g.id === 'hunt';
-      const present = isHunt ? keys : keys.filter((k) => (byKind[k] || []).length || g.id === 'quests' || g.id === 'pvp');
+      const present = isHunt ? keys : keys.filter((k) => (byKind[k] || []).length || g.id === 'quests' || g.id === 'pvp' || (k === 'trail' && TT.incursiones.listo()));
       if (!present.length && !isHunt && g.id !== 'story') return '';
       const onCount = present.filter(layerOn).length;
       const collapsed = groupCollapsed(g.id);
@@ -2304,6 +2307,7 @@ window.TT = window.TT || {};
     refreshMapMarkers.near = markers.filter((m) => !m.kind.startsWith('spawn') && !m.kind.startsWith('c:'));
     TT.mapview.setLabels(layerOn('labels'));
     TT.mapview.setZonas(layerOn('pvp') ? TT.pvp.activas(cfg.key) : []);
+    dibujarMovimiento();
     renderLegend(byKind, containerKeys, missingNpcs);
     renderPack(cfg, packTasks);
     refreshMapMarkers.side = packTasks;
@@ -2324,6 +2328,14 @@ window.TT = window.TT || {};
     $('#m-hide-all').textContent = allHidden ? '🚫' : '👁';
     $('#m-hide-all').title = allHidden ? TX('Mostrar todas en el mapa') : TX('Ocultar todas del mapa (después muestras solo las que quieras con el ojo)');
     $('#m-hide-all').classList.toggle('hidden', !sideTasks.length);
+  }
+
+  // Lo que se mueve: el recorrido de la incursión y los compañeros de escuadrón.
+  function dibujarMovimiento() {
+    const cfg = TT.mapview.currentConfig();
+    if (!cfg) return;
+    if (TT.incursiones.listo()) TT.incursiones.dibujar(cfg, layerOn('trail'));
+    TT.escuadron.dibujar(cfg.key);
   }
 
   // Vendedores con misiones pendientes en este mapa, con su cantidad.
@@ -2373,12 +2385,33 @@ window.TT = window.TT || {};
 
   function shotMapConfig() {
     const nameId = TT.sync.state.currentMapNameId;
-    if (!nameId || mapaViejo()) return null;
+    return !nameId || mapaViejo() ? null : mapConfigOf(nameId);
+  }
+
+  // Mapa de la app para el nombre que usa el juego en sus registros (bigmap, Woods…).
+  function mapConfigOf(nameId) {
     const maps = Object.values(TT.D.maps), llano = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     // Los mapas de evento (factory_event, laboratory_event) son el mismo lugar; uno nuevo se busca por el nombre parecido.
     const id = { factory_event: 'factory4_day', laboratory_event: 'laboratory' }[nameId] || nameId;
     const m = maps.find((x) => x.nameId === id) || maps.find((x) => llano(x.nameId) === llano(id) || llano(x.normalizedName) === llano(id));
     return m ? L.configForMapId(m.id) : null;
+  }
+
+  // Hacia dónde queda algo desde la última captura, según a dónde miraba el jugador ("a tu derecha", "atrás"…).
+  function sideFrom(shot) {
+    let fx = 0, fz = 1;
+    if (shot.rot) {
+      const [qx, qy, qz, qw] = shot.rot;
+      fx = 2 * (qx * qz + qw * qy);
+      fz = 1 - 2 * (qx * qx + qy * qy);
+    }
+    return (dx, dz) => {
+      const right = dx * fz - dz * fx, fwd = dx * fx + dz * fz;
+      const ang = (Math.atan2(right, fwd) * 180) / Math.PI; // 0 = adelante, 90 = derecha
+      const hour = ((Math.round(ang / 30) % 12) + 12) % 12 || 12;
+      const word = Math.abs(ang) <= 30 ? TX('adelante') : Math.abs(ang) >= 150 ? TX('atrás') : ang > 0 ? TX('a tu derecha') : TX('a tu izquierda');
+      return TX`${word} (las ${hour})`;
+    };
   }
 
   function drawPlayer() {
@@ -2397,20 +2430,7 @@ window.TT = window.TT || {};
     const track = !!TT.settings.mapTrack;
     const R = TT.settings.trackRadius || 120;
     TT.mapview.setPlayer(shot.pos, shot.rot, TX`Tu posición (${shot.time.toLocaleTimeString(TX.local)})`, track ? { area: R } : null);
-    // Hacia dónde mira el jugador (para decir "a tu derecha", "atrás"…).
-    let fx = 0, fz = 1;
-    if (shot.rot) {
-      const [qx, qy, qz, qw] = shot.rot;
-      fx = 2 * (qx * qz + qw * qy);
-      fz = 1 - 2 * (qx * qx + qy * qy);
-    }
-    const side = (dx, dz) => {
-      const right = dx * fz - dz * fx, fwd = dx * fx + dz * fz;
-      const ang = (Math.atan2(right, fwd) * 180) / Math.PI; // 0 = adelante, 90 = derecha
-      const hour = ((Math.round(ang / 30) % 12) + 12) % 12 || 12;
-      const word = Math.abs(ang) <= 30 ? TX('adelante') : Math.abs(ang) >= 150 ? TX('atrás') : ang > 0 ? TX('a tu derecha') : TX('a tu izquierda');
-      return TX`${word} (las ${hour})`;
-    };
+    const side = sideFrom(shot);
     const clean = (t) => String(t || '').replace(/<br>/g, ' · ').replace(/<[^>]+>/g, '');
     // Las marcas agrupadas de misión no traen tooltip: se usa la misión y su objetivo (campo ruta).
     const label = (m) => clean(m.tooltip || (m.ruta && m.ruta.filter(Boolean).join(': ')) || (m.group && m.group.map((g) => g.tooltip).find(Boolean)));
@@ -3279,6 +3299,7 @@ window.TT = window.TT || {};
     $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + view));
     if (view === 'map') renderMap();
+    if (view === 'ballistics') TT.balistica.pintar();
   }
 
   function bindProfile() {
@@ -3652,6 +3673,31 @@ window.TT = window.TT || {};
     if (TT.D && TT.aldia.relevar(TT.D, TT.progress)) { TT.saveProgress(); renderAll(); }
   }
 
+  // ---------- Recorridos y escuadrón ----------
+  // cfg: lo que responde /api/config. Sin él (celular) solo se muestra lo que llega del PC.
+  async function iniciarMovimiento(cfg) {
+    TT.escuadron.iniciar({
+      yo: () => {
+        const s = TT.sync.state.lastShot, c = s && (shotMapConfig() || TT.mapview.currentConfig());
+        return s ? { k: c ? c.key : TT.settings.mapKey, p: s.pos, r: s.rot, t: s.time.getTime() } : null;
+      },
+      lado: (p) => { const s = TT.sync.state.lastShot; return sideFrom(s)(p[0] - s.pos[0], p[2] - s.pos[2]); },
+      mapa: (key) => configName({ key }),
+      aviso: toast,
+      dibujar: dibujarMovimiento,
+    }, cfg);
+    await TT.incursiones.iniciar({
+      mapaDe: mapConfigOf,
+      nameIdDe: (key) => (Object.values(TT.D.maps).find((m) => m.normalizedName === key) || {}).nameId || '',
+      mapas: () => TT.D.mapConfigs,
+      nombreMapa: configName,
+      abrirMapa: (c) => { if (c) { TT.settings.mapKey = c.key; TT.saveSettings(); } switchView('map'); dibujarMovimiento(); },
+      dibujar: dibujarMovimiento,
+      aviso: toast,
+    });
+    if (currentView === 'map') refreshMapMarkers();
+  }
+
   // ---------- Celular ----------
   // Lo que el PC comparte con el celular.
   function phoneState() {
@@ -3663,6 +3709,7 @@ window.TT = window.TT || {};
       mapKey: TT.settings.mapKey,
       floor: TT.mapview.getFloor(),
       currentMapNameId: TT.sync.state.currentMapNameId,
+      escuadron: TT.escuadron.paraCelular(),
       shot: shot ? { pos: shot.pos, rot: shot.rot, name: shot.name, time: shot.time.getTime(), mapTime: shot.mapTime } : null,
       progress: { level: p.level, faction: p.faction, traders: p.traders, tasks: p.tasks, objectives: p.objectives, hideout: p.hideout, owned: p.owned, story: p.story },
       settings: { mapOnlyActive: TT.settings.mapOnlyActive, mapShowDone: TT.settings.mapShowDone, mapTrader: TT.settings.mapTrader, hiddenTasks: TT.settings.hiddenTasks || [] },
@@ -3692,6 +3739,7 @@ window.TT = window.TT || {};
     }
     lastRemoteKey = key;
     drawPlayer();
+    TT.escuadron.delServidorPc(st.escuadron);
     if (followPc && typeof st.floor === 'string' && st.floor !== TT.mapview.getFloor()) TT.mapview.setFloor(st.floor);
   }
 
@@ -3744,8 +3792,10 @@ window.TT = window.TT || {};
     $('#m-modes').classList.remove('hidden');
     $('#l-modes').classList.remove('hidden');
     bindLoot();
+    await iniciarMovimiento(null);
     try { onRemoteState(await TT.remote.loadState()); } catch (e) { /* aún sin estado */ }
     TT.remote.events(liveHandlers({
+      raids: TT.incursiones.cargar,
       state: () => TT.remote.loadState().then(onRemoteState).catch(() => {}),
       position: (shot) => { TT.sync.state.lastShot = Object.assign({}, shot, { time: new Date(shot.time) }); drawPlayer(); },
       online: (ok) => $('#m-follow').classList.toggle('offline', !ok),
@@ -3757,7 +3807,7 @@ window.TT = window.TT || {};
     // Abierto como archivo (index.html del código fuente): el navegador bloquea los mapas y no hay lectura automática.
     if (location.protocol === 'file:') $('#aviso-archivo').classList.remove('hidden');
     TT.loadProgress();
-    bindProfile(); bindPmc(); bindQuests(); bindMap(); bindHideout(); bindItems(); bindSync(); bindModal();
+    bindProfile(); bindPmc(); bindQuests(); bindMap(); bindHideout(); bindItems(); bindSync(); bindModal(); TT.balistica.enlazar();
     renderProfile();
     const bridge = TT.remote.detect();
     await loadData(false);
@@ -3782,13 +3832,19 @@ window.TT = window.TT || {};
         else { await syncProgressWithApp(); await applyLogSnapshot(); }
         bindAppSettings();
         TT.actualizar.iniciar();
+        await iniciarMovimiento(cfg);
         TT.remote.events(liveHandlers({
           position: (shot) => {
             const s = Object.assign({}, shot, { time: new Date(shot.time) });
             TT.sync.state.lastShot = s;
+            TT.incursiones.soltar();
             onSyncEvent({ type: 'position', shot: s });
+            dibujarMovimiento();
+            TT.escuadron.panel();
+            TT.escuadron.enviar();
             TT.remote.publishNow();
           },
+          raids: TT.incursiones.cargar,
           menushot: (m) => {
             if (!TT.settings.scanAuto) return;
             fetch('/api/shot?name=' + encodeURIComponent(m.name)).then((r) => (r.ok ? r.blob() : null)).then((b) => b && runScan([b], true));

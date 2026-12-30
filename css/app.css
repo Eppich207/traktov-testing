@@ -34,7 +34,9 @@ code, kbd { background: var(--panel2); border: 1px solid var(--line); border-rad
 .profile { margin-left: auto; display: flex; gap: 12px; }
 .profile label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
 .tabs button { white-space: nowrap; }
-@media (max-width: 1490px) {
+/* Si aun así no caben todas, las pestañas se desplazan de lado. */
+.tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; } .profile { flex: none; }
+@media (max-width: 1740px) {
   .topbar { gap: 12px; padding: 0 10px; }
   .tabs button { padding: 8px 9px; }
   .profile { gap: 8px; }
@@ -44,9 +46,9 @@ code, kbd { background: var(--panel2); border: 1px solid var(--line); border-rad
   .profile #p-mode { max-width: 96px; }
   .profile input[type=number] { width: 52px; }
 }
-@media (max-width: 1280px) { #b-sugerencias span { display: none; } }
-@media (max-width: 1140px) { .topbar .brand { display: none; } .profile #p-lang { max-width: 64px; } }
-@media (max-width: 1000px) { .topbar { gap: 8px; } .tabs button { padding: 8px 5px; } .profile { gap: 5px; } .profile #p-mode { max-width: 70px; } .profile input[type=number] { width: 44px; } #b-sugerencias, #b-actualizar { padding: 4px 6px; } }
+@media (max-width: 1440px) { #b-sugerencias span { display: none; } }
+@media (max-width: 1300px) { .topbar .brand { display: none; } .profile #p-lang { max-width: 64px; } }
+@media (max-width: 1160px) { .topbar { gap: 8px; } .tabs button { padding: 8px 5px; } .profile { gap: 5px; } .profile #p-mode { max-width: 70px; } .profile input[type=number] { width: 44px; } #b-sugerencias, #b-actualizar { padding: 4px 6px; } }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--line); margin-left: 4px; }
 .dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
 
@@ -1260,3 +1262,59 @@ body.estirando-o, body.estirando-e { cursor: ew-resize !important; } body.estira
 body:has(#aviso-temporada:not(.hidden)):not(.remote) { display: flex; flex-direction: column; }
 body:has(#aviso-temporada:not(.hidden)):not(.remote) main { flex: 1; min-height: 0; height: auto; }
 .pp-nota { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #4f93d8; background: rgba(79,147,216,0.12); font-size: 12px; line-height: 1.35; }
+
+/* Recorrido de la incursión y escuadrón en el mapa */
+.rec-n { display: block; width: 18px; height: 18px; border-radius: 50%; background: #ff9d5c; color: #1a1005; font: 700 10px/18px "Segoe UI", system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px rgba(10,13,16,.85); }
+.mk-esc::before { background: var(--c); box-shadow: 0 0 8px var(--c); }
+.mk-esc b { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 3px; background: rgba(10,13,16,.85); color: var(--c); font: 700 11px/15px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+.mk-esc small { color: var(--text); font-weight: 400; }
+.mk-esc.viejo { opacity: .5; }
+.es-fila { display: flex; gap: 8px; padding: 4px 0; } .es-fila i, .es-chip i { flex: none; width: 10px; height: 10px; border-radius: 50%; } .es-fila i { margin-top: 5px; }
+.es-fila span { min-width: 0; } .es-fila b { overflow-wrap: anywhere; } .es-fila small { display: block; color: var(--muted); } .es-fila small b { color: var(--text); }
+.es-dialogo { max-width: 560px; margin: 0 auto; } .es-dialogo h3 { margin-top: 0; }
+.es-dialogo .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .es-dialogo .row input { flex: 1; min-width: 180px; }
+#es-codigo { text-transform: uppercase; }
+.es-codigo { display: flex; align-items: center; gap: 12px; margin: 12px 0; } .es-codigo code { font-size: 22px; letter-spacing: 1px; padding: 6px 12px; user-select: all; }
+.es-chip { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+#m-recorrido-nota { display: flex; align-items: center; gap: 10px; }
+
+/* Incursiones */
+.in-wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.in-top { display: flex; align-items: center; gap: 16px; } .in-top h2 { margin: 0; }
+.in-resumen { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 14px 0; }
+.in-dato b { display: block; font-size: 22px; line-height: 1.2; } .in-dato span { color: var(--muted); font-size: 12px; }
+#in-lista h3 { margin: 20px 0 4px; font-size: 13px; color: var(--muted); } #in-lista h3::first-letter { text-transform: uppercase; }
+.in-fila { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.in-que { flex: 1 1 260px; min-width: 0; } .in-que small { display: block; color: var(--muted); }
+.in-fila input[type=text] { flex: 1 1 160px; min-width: 100px; padding: 4px 8px; border-radius: 4px; }
+.in-fila .btn { white-space: nowrap; } .in-fila .btn:disabled { opacity: .4; cursor: default; }
+.in-fila .seg button.active.vivo { background: var(--green); color: #0b1207; } .in-fila .seg button.active.muerto { background: var(--red); color: #fff; }
+@media (max-width: 960px) { .in-fila { flex-wrap: wrap; } .in-que { flex-basis: 100%; } }
+
+/* Balística */
+#view-ballistics { flex-direction: column; }
+.bl-dur { display: inline-flex; align-items: center; gap: 6px; } .bl-dur output { min-width: 46px; }
+#bl-contra { max-width: 230px; }
+.bl-caja { flex: 1; min-height: 0; overflow: auto; }
+.bl-tabla { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.bl-tabla thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--line); padding: 0; text-align: left; vertical-align: bottom; }
+.bl-tabla thead button { width: 100%; padding: 8px; background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 600; text-align: inherit; cursor: pointer; }
+.bl-tabla thead button:hover { color: var(--text); }
+.bl-tabla th[aria-sort$="ending"] button { color: var(--text); } .bl-tabla th[aria-sort="ascending"] button::after { content: " ▲"; } .bl-tabla th[aria-sort="descending"] button::after { content: " ▼"; }
+.bl-tabla td, .bl-tabla tbody th { padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bl-tabla tbody th { position: sticky; left: 0; z-index: 1; background: var(--bg); font-weight: 400; text-align: left; }
+.bl-tabla thead th:first-child { left: 0; z-index: 3; }
+.bl-tabla tbody tr:hover td:not(.bl-p), .bl-tabla tbody tr:hover th { background: var(--panel2); }
+.bl-n { display: flex; align-items: center; gap: 8px; width: 270px; white-space: normal; line-height: 1.25; } .bl-n img { flex: none; object-fit: contain; }
+.bl-n button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; } .bl-n button:hover { text-decoration: underline; }
+.bl-tabla .bl-p { text-align: center; min-width: 58px; }
+.bl-p.p0 { background: #3a1b1b; color: #e8a29b; } .bl-p.p1 { background: #54261c; color: #f3bfa9; } .bl-p.p2 { background: #6b431a; color: #ffdcae; }
+.bl-p.p3 { background: #665a17; color: #fff0b0; } .bl-p.p4 { background: #40601f; color: #e3f7c8; } .bl-p.p5 { background: #24682f; color: #d6f8d8; }
+.bl-z { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.bl-tabla .bien { color: #8fd07a; } .bl-tabla .mal { color: #e58a83; }
+.bl-c small { color: var(--muted); }
+.bl-pie { padding: 0 16px; }
+@media (max-width: 900px) { .bl-n { width: 180px; } }
+
+/* Con poco ancho, primero se acortan los botones: la tira de mapas necesita el espacio. */
+@media (max-width: 1250px) { #m-track .lbl, #m-escuadron-btn .lbl, #m-fitall .lbl { display: none; } }

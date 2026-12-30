@@ -16,6 +16,9 @@ Compañero para Escape from Tarkov, para Windows, en español y en inglés. Es g
 | **[Mapa 3D](#mapa-3d)** | Cómo es cada edificio por dentro, desde el ángulo que quieras |
 | **[Ruta](#ruta)** | Por dónde ir para hacer tus misiones y salir, y en qué tramos quedas expuesto |
 | **[Misiones e Historia](#misiones-e-historia)** | Qué te falta y qué hacer primero |
+| **[Escuadrón](#escuadrón)** | Dónde están tus compañeros |
+| **[Incursiones](#incursiones)** | Por dónde anduviste y cómo te fue |
+| **[Balística](#balística)** | Qué bala perfora qué blindaje, y dónde comprarla |
 | **[Precios](#precios)** | Cuánto vale lo que encuentras y si te conviene guardarlo |
 | **[Hideout e ítems](#hideout-e-ítems)** | Qué juntar y para qué |
 | **[Celular](#celular)** | El mapa y los precios en tu teléfono |
@@ -74,6 +77,35 @@ Los mismos 14 mapas con sus edificios, muebles y túneles.
 ![La misma ruta en Customs de dos formas: la más corta, con tramos en naranja y rojo; la que va con cobertura, en verde y amarillo](imagenes/ruta-segura.jpg)
 
 Las rutas se dibujan en el mapa 3D.
+
+### Escuadrón
+
+Aprieta **Escuadrón** en la pestaña Mapa, crea uno y pásales el código a tus compañeros. Cada captura que alguien saca en la partida mueve su punto en el mapa de los demás.
+
+- **En el mapa:** cada compañero con su nombre, su color y hacia dónde mira. Si su última captura ya tiene unos minutos, se ve tenue.
+- **En la lista:** a cuántos metros está, hacia qué lado y hace cuánto. Si está en otro mapa, te dice en cuál.
+- **En el celular:** se ve lo mismo.
+- **Privado:** los mensajes van cifrados con el código, que no se envía. Dejas de compartir tu posición cuando sales del escuadrón o cierras Traktov. Si lo abres de nuevo antes de 12 horas, vuelve a entrar al mismo.
+
+Los mensajes pasan por un servidor que no puede leerlos. Puedes usar [uno propio](servidor-escuadron/README.md).
+
+### Incursiones
+
+- **Recorrido:** el mapa une con una línea las capturas de la partida, numeradas y con su hora. Se apaga en la leyenda.
+- **Historial:** cada partida con su mapa, hora, duración y distancia mínima recorrida. **Ver recorrido** la abre en el mapa.
+- **Cómo te fue:** marcas si sobreviviste y agregas una nota. El juego no deja anotado ese resultado, así que Traktov no lo puede saber solo.
+- **Resumen:** cuántas llevas, qué porcentaje sobreviviste y cuánto duran, por mapa.
+
+El recorrido usa solo tus capturas: entre una y otra dibuja una recta, no el camino exacto.
+
+### Balística
+
+- **Munición:** daño, penetración y la probabilidad de perforar cada clase de blindaje con el primer disparo. Se ordena por cualquier columna y se filtra por calibre.
+- **Blindaje:** clase, durabilidad efectiva según su material, peso y penalizaciones. Eliges una bala y ves qué tan bien la aguanta cada uno.
+- **Blindaje gastado:** mueves la durabilidad y todo se recalcula.
+- **Solo lo que puedo comprar:** según tu nivel con cada comerciante y tus misiones.
+
+Las probabilidades son una estimación con la fórmula que publicó la comunidad y no cuentan la distancia.
 
 ### Misiones e Historia
 
@@ -146,7 +178,9 @@ El botón **Sugerencias**, arriba a la derecha, es para avisar de un error o pro
 - **Lo que lee:** los registros de texto y las capturas de pantalla que el juego guarda en tu disco.
 - **Lo que no hace:** no lee la memoria del juego, no intercepta su red, no modifica sus archivos y no simula teclas ni clics.
 - **Lo que es opcional:** el lector de precios parte apagado. Si lo activas, mira una imagen de tu pantalla, y su ventana de precios puede quedar encima del juego.
-- **Tus datos:** el progreso se guarda en tu PC, en `%LOCALAPPDATA%\Traktov`. No hay cuentas ni se envía a ningún servidor. La app se conecta a internet para bajar datos del juego de los sitios que aparecen en los créditos y para ver en GitHub si hay una versión nueva.
+- **Tus datos:** el progreso se guarda en tu PC, en `%LOCALAPPDATA%\Traktov`. No hay cuentas ni se envía a ningún servidor.
+- **Escuadrón, también opcional:** mientras estás en uno, tu nombre, tu mapa y tu posición pasan cifrados por un servidor que no puede leerlos ni los guarda.
+- **Conexiones:** La app se conecta a internet para bajar datos del juego de los sitios que aparecen en los créditos y para ver en GitHub si hay una versión nueva.
 
 Battlestate Games no revisa ni aprueba este programa. Ningún programa externo puede garantizar que no habrá consecuencias en tu cuenta: úsalo bajo tu criterio.
 
@@ -229,6 +263,12 @@ Gracias a quienes ayudan a mejorar Traktov con sus ideas y avisos. · Thanks to 
 
 **Route.** Pick up to 12 objectives and an extract, and it joins them in the best order. The line is colored by how exposed you are: **green** is covered, **yellow** is partly covered and **red** is exposed, where you can be seen from far away. It also shows the total distance and how much of the way you are exposed. Three ways to go: **Avoid PvP** goes around the areas where players usually fight and around exposed places, even if you walk more; **With cover** only avoids being seen from far away; **Shortest** goes straight there, at your own risk. **PvP areas** are shown as red circles on the map: turn off the ones you do not want and add your own in the legend. They are usual spots; Traktov does not know who is in your raid. Routes are drawn on the 3D map.
 
+**Squad.** Press **Squad** on the Map tab, create one and share the code. Every screenshot a teammate takes in raid moves their dot on your map, with name, color, facing, distance and direction. Also on your phone. Messages are encrypted with the code, which is never sent, and go through a server that can't read them; you can [run your own](servidor-escuadron/README.md). You stop sharing when you leave the squad or close Traktov; if you reopen it within 12 hours, it rejoins the same squad.
+
+**Raids.** The map joins your raid's screenshots into a numbered trail. The history lists each raid with its map, time, length and minimum distance, and opens any old trail. The game doesn't record whether you survived, so you mark that yourself. Between two screenshots the trail is a straight line, not your exact path.
+
+**Ballistics.** Damage, penetration and chance to penetrate each armor class for every round, and class, effective durability, weight and penalties for every armor. Pick a round to see how well each armor holds, change the armor's durability, or show only what you can buy at your loyalty levels. The chances are an estimate using the community's formula and ignore distance.
+
 **Quests and Story.** Every quest by trader, as **Cards**, **List** or **Tree**, plus the story chapters step by step.
 - **Goals:** choose Kappa, a trader, an item, a hideout module or an ending, and it tells you which quests to do first.
 - **Quest detection:** take a screenshot of the Tasks screen with the in-game key and Traktov reads it by itself; check the list and apply it. You can also paste an image.
@@ -258,6 +298,6 @@ You need 64-bit Windows 10 or 11.
 
 ### Is it safe?
 
-It only reads the log files and screenshots the game saves on your disk. The price scanner is optional and off by default: it looks at an image of your screen, and its window can sit above the game. Traktov never reads game memory, intercepts its network, changes its files or simulates input. Your progress stays on your PC.
+It only reads the log files and screenshots the game saves on your disk. The price scanner is optional and off by default: it looks at an image of your screen, and its window can sit above the game. Traktov never reads game memory, intercepts its network, changes its files or simulates input. Your progress stays on your PC. Squad mode is optional too: while you are in a squad, your name, map and position go, encrypted, through a server that can't read or store them.
 
 Not affiliated with or endorsed by Battlestate Games. No external program can guarantee there will be no consequences for your account: use it at your own discretion.

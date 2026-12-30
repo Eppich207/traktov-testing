@@ -6,7 +6,7 @@ TT.data = (() => {
   const BASE = 'https://json.tarkov.dev/';
   const MAP_CONFIG_URL = 'https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json';
   const LANG = TX.lang; // en español, los nombres en inglés quedan de respaldo
-  const VERSION = 18;
+  const VERSION = 19;
   const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
   // Orden habitual de los comerciantes en el juego.
@@ -308,7 +308,7 @@ TT.data = (() => {
         { position: [13, 8], text: 'Upper Floor', bottom: 25.5, top: 28, size: 80 }],
     });
 
-    return { version: VERSION, time: Date.now(), mode, tasks, traders, maps, hideout, items, mapConfigs, lootIds, catalog };
+    return { version: VERSION, time: Date.now(), mode, tasks, traders, maps, hideout, items, mapConfigs, lootIds, catalog, ...TT.balistica.extraer(itemsRaw) };
   }
 
   async function load({ mode, force = false, onStatus = () => {} }) {
